@@ -14,7 +14,6 @@ import wiki.ecohub.ui.display.DisplayContext
 import wiki.ecohub.ui.display.DisplayModule
 import wiki.ecohub.ui.display.DisplayPriority
 import wiki.ecohub.ui.text.StringUtils
-import wiki.ecohub.ui.text.toLegacy
 
 object ArmorDisplay : DisplayModule(plugin, DisplayPriority.LOWEST) {
     override fun display(context: DisplayContext) {
@@ -76,8 +75,8 @@ object ArmorDisplay : DisplayModule(plugin, DisplayPriority.LOWEST) {
         }
 
         context.getLore().prepend(
-            slotStack.storedLore()
-                .map { it.toLegacy().replace("%tier%", tierPlaceholder) }
+            set.getLore(slot, ArmorUtils.isAdvanced(meta))
+                .map { it.replace("%tier%", tierPlaceholder) }
                 .map { StringUtils.formatToRichComponent(it, context.getPlaceholderContext()) }
         )
 
