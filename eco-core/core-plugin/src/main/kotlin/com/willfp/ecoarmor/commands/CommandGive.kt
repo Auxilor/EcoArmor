@@ -48,7 +48,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
 
         reply("give-success", "item" to gift.name, "recipient" to receiver.name)
 
-        receiver.runOwned {
+        receiver.runOwned(plugin) {
             for (item in gift.items) {
                 item.amount = gift.amount
                 receiver.inventory.addItem(item)
