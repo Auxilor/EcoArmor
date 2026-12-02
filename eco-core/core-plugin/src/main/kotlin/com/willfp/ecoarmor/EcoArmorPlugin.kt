@@ -25,7 +25,6 @@ import com.willfp.ecoarmor.upgrades.AdvancementShardListener
 import com.willfp.ecoarmor.upgrades.CrystalListener
 import com.willfp.ecoarmor.upgrades.TierArgParser
 import com.willfp.ecoarmor.upgrades.Tiers
-import com.willfp.ecoarmor.util.DiscoverRecipeListener
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.Listener
 import wiki.ecohub.config.category.NativeConfigCategory
@@ -80,18 +79,10 @@ class EcoArmorPlugin : EcoPlugin() {
             AdvancementShardListener,
             DragAndDropSettings(allowCraftingTableNonResultSlot = true)
         )
-
-        // Recipes are registered on a 1-tick delay, so rebuild cache after they exist.
-        scheduler.global().runLater(2) {
-            DiscoverRecipeListener.reloadRecipeCache()
-        }
     }
 
     override fun handleReload() {
         ArmorUtils.clearCache()
-        scheduler.global().runLater(2) {
-            DiscoverRecipeListener.reloadRecipeCache()
-        }
     }
 
     override fun handleDisable() {
@@ -115,7 +106,6 @@ class EcoArmorPlugin : EcoPlugin() {
         return listOf(
             CrystalListener,
             EffectiveDurabilityListener,
-            DiscoverRecipeListener,
             PreventSkullPlaceListener,
             ArmorSetEquipSoundListeners,
             PlayerArmorSetEventListeners
