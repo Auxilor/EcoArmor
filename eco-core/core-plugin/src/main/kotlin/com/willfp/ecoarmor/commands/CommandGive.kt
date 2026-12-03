@@ -6,15 +6,13 @@ import com.willfp.ecoarmor.sets.ArmorSlot
 import com.willfp.ecoarmor.sets.ArmorSlot.Companion.getSlot
 import com.willfp.ecoarmor.sets.ArmorUtils
 import com.willfp.ecoarmor.upgrades.Tiers
-import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
+import wiki.ecohub.core.command.itemAmountCompletions
 import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.entity.runOwned
-
-private val amountCompletions = listOf("1", "2", "3", "4", "5", "10", "32", "64")
 
 private val booleanCompletions = listOf("true", "false")
 
@@ -35,9 +33,8 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
     permission = "ecoarmor.command.give"
 ) {
     executes {
-        val receiverName = argument(0, "needs-player")
+        val receiver = player(0, "needs-player")
         val itemArg = argument(1, "needs-item")
-        val receiver = Bukkit.getPlayer(receiverName) ?: fail("invalid-player")
 
         val split = itemArg.split(":").takeIf { it.size > 1 } ?: fail("invalid-item")
         val gift = when (split[0].lowercase()) {
@@ -63,7 +60,7 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
             args.size == 1 -> playerNames()
             args.size == 2 -> itemCompletions()
             args[1].startsWith("set:") -> setCompletions(args.size, args[1].removePrefix("set:"))
-            args.size == SLOT_INDEX + 1 -> amountCompletions
+            args.size == SLOT_INDEX + 1 -> itemAmountCompletions
             else -> emptyList()
         }
     }
@@ -91,7 +88,7 @@ private fun setCompletions(size: Int, setId: String): List<String> = when (size)
     }
 
     SET_AMOUNT_INDEX + 1 -> {
-        amountCompletions
+        itemAmountCompletions
     }
 
     else -> {
@@ -122,7 +119,7 @@ private fun CommandContext<CommandSender>.setGift(id: String): Gift {
         item
     }
 
-    return Gift("${set.id} Set", items, args.getOrNull(SET_AMOUNT_INDEX)?.toIntOrNull() ?: 1)
+    return Gift("${set.id} Set", items, intOrDefault(SET_AMOUNT_INDEX, 1))
 }
 
 @Suppress("DEPRECATION")
@@ -138,4 +135,4 @@ private fun CommandContext<CommandSender>.shardGift(id: String): Gift {
     return Gift(shard.itemMeta!!.displayName, listOf(shard.clone()), amountAt(SLOT_INDEX))
 }
 
-private fun CommandContext<CommandSender>.amountAt(index: Int): Int = args.getOrNull(index)?.toIntOrNull() ?: 1
+private fun CommandContext<CommandSender>.amountAt(index: Int): Int = intOrDefault(index, 1)
