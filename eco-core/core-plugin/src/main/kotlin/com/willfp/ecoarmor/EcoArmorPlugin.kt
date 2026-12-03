@@ -1,5 +1,7 @@
 package com.willfp.ecoarmor
 
+import org.bukkit.event.EventPriority
+import wiki.ecohub.game.block.guard.preventPlacing
 import com.willfp.ecoarmor.commands.ecoArmorCommand
 import com.willfp.ecoarmor.display.ArmorDisplay
 import com.willfp.ecoarmor.libreforge.ConditionArmorIsAdvanced
@@ -20,7 +22,6 @@ import com.willfp.ecoarmor.sets.ArmorSets
 import com.willfp.ecoarmor.sets.ArmorUtils
 import com.willfp.ecoarmor.sets.EffectiveDurabilityListener
 import com.willfp.ecoarmor.sets.PlayerArmorSetEventListeners
-import com.willfp.ecoarmor.sets.PreventSkullPlaceListener
 import com.willfp.ecoarmor.upgrades.AdvancementShardListener
 import com.willfp.ecoarmor.upgrades.CrystalListener
 import com.willfp.ecoarmor.upgrades.TierArgParser
@@ -79,6 +80,9 @@ class EcoArmorPlugin : EcoPlugin() {
             AdvancementShardListener,
             DragAndDropSettings(allowCraftingTableNonResultSlot = true)
         )
+
+        preventPlacing(EventPriority.HIGHEST) { ArmorUtils.getSetOnItem(it) != null }
+        preventPlacing { ArmorUtils.getCrystalTier(it) != null }
     }
 
     override fun handleReload() {
@@ -106,7 +110,6 @@ class EcoArmorPlugin : EcoPlugin() {
         return listOf(
             CrystalListener,
             EffectiveDurabilityListener,
-            PreventSkullPlaceListener,
             ArmorSetEquipSoundListeners,
             PlayerArmorSetEventListeners
         )

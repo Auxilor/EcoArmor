@@ -6,7 +6,6 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
-import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.entity.EntityPlaceEvent
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.modules.menus.drag.DragAndDropHandler
@@ -37,14 +36,6 @@ object CrystalListener : Listener, DragAndDropHandler {
 
         ArmorUtils.setTier(current, crystalTier)
         return DragAndDropResult.APPLIED
-    }
-
-    @EventHandler
-    fun onPlaceCrystal(event: BlockPlaceEvent) {
-        val item = event.itemInHand
-        if (ArmorUtils.getCrystalTier(item) != null) {
-            event.isCancelled = true
-        }
     }
 
     @EventHandler
