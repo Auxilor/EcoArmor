@@ -1,0 +1,21 @@
+package com.willfp.ecoarmor.api.tier
+
+import com.willfp.ecoarmor.api.set.ArmorSlot
+
+interface Tier {
+    val id: String
+
+    val displayName: String
+
+    /** If applying the tier adds to the tiers already on a piece instead of replacing them. */
+    val additive: Boolean
+
+    /** How many times an additive tier can be stacked on one piece; -1 for no limit. */
+    val stackLimit: Int
+
+    /** The tiers a piece must be on for this tier's crystal to apply; empty for any. */
+    val requiredTierIds: List<String>
+
+    /** The attribute modifiers this tier gives a piece in [slot]. */
+    fun getAttributes(slot: ArmorSlot): List<TierAttribute>
+}
