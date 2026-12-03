@@ -11,6 +11,7 @@ import org.bukkit.command.CommandSender
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
+import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.entity.runOwned
 
 private val amountCompletions = listOf("1", "2", "3", "4", "5", "10", "32", "64")
@@ -51,8 +52,9 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
         receiver.runOwned(plugin) {
             for (item in gift.items) {
                 item.amount = gift.amount
-                receiver.inventory.addItem(item)
             }
+
+            receiver.giveOrDrop(gift.items)
         }
     }
 
