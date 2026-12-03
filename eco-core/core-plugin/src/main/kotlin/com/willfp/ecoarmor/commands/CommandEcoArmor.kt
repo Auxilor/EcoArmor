@@ -1,16 +1,19 @@
 package com.willfp.ecoarmor.commands
 
-import com.willfp.ecoarmor.EcoArmorPlugin
-import com.willfp.ecoarmor.sets.ArmorSets
-import com.willfp.ecoarmor.upgrades.Tiers
+import com.willfp.ecoarmor.sets.service.ArmorSetService
+import com.willfp.ecoarmor.tiers.service.TierService
 import wiki.ecohub.core.command.command
 import wiki.ecohub.core.command.reloadSubcommand
+import wiki.ecohub.core.plugin.EcoPlugin
 
-internal fun EcoArmorPlugin.ecoArmorCommand() = command(name = "ecoarmor", permission = "ecoarmor.command.ecoarmor") {
+internal fun EcoPlugin.ecoArmorCommand(
+    sets: ArmorSetService,
+    tiers: TierService
+) = command(name = "ecoarmor", permission = "ecoarmor.command.ecoarmor") {
     reloadSubcommand(
         "ecoarmor.command.reload",
-        "sets" to { ArmorSets.values().size },
-        "tiers" to { Tiers.values().size }
+        "sets" to { sets.getSets().size },
+        "tiers" to { tiers.getTiers().size }
     )
-    giveCommand()
+    giveCommand(this@ecoArmorCommand, sets, tiers)
 }

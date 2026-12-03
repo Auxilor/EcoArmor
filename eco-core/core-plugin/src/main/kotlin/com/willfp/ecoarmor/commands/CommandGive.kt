@@ -1,16 +1,16 @@
 package com.willfp.ecoarmor.commands
 
-import com.willfp.ecoarmor.sets.ArmorSet
-import com.willfp.ecoarmor.sets.ArmorSets
-import com.willfp.ecoarmor.sets.ArmorSlot
-import com.willfp.ecoarmor.sets.ArmorSlot.Companion.getSlot
-import com.willfp.ecoarmor.sets.ArmorUtils
-import com.willfp.ecoarmor.upgrades.Tiers
+import com.willfp.ecoarmor.api.set.ArmorSlot
+import com.willfp.ecoarmor.api.set.ArmorSlot.Companion.getSlot
+import com.willfp.ecoarmor.sets.service.ArmorSet
+import com.willfp.ecoarmor.sets.service.ArmorSetService
+import com.willfp.ecoarmor.tiers.service.TierService
 import org.bukkit.command.CommandSender
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.command.CommandBuilder
 import wiki.ecohub.core.command.CommandContext
 import wiki.ecohub.core.command.itemAmountCompletions
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.entity.player.giveOrDrop
 import wiki.ecohub.game.entity.runOwned
 
@@ -28,7 +28,11 @@ private class Gift(val name: String, val items: List<ItemStack>, val amount: Int
  * `shard:<set>` with an optional amount. Gives on the receiver's region, as the console runs off
  * it on Folia.
  */
-internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
+internal fun CommandBuilder<CommandSender>.giveCommand(
+    plugin: EcoPlugin,
+    sets: ArmorSetService,
+    tiers: TierService
+) = subcommand(
     name = "give",
     permission = "ecoarmor.command.give"
 ) {
@@ -38,9 +42,9 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
 
         val split = itemArg.split(":").takeIf { it.size > 1 } ?: fail("invalid-item")
         val gift = when (split[0].lowercase()) {
-            "set" -> setGift(split[1])
-            "crystal" -> crystalGift(split[1])
-            "shard" -> shardGift(split[1])
+            "set" -> setGift(split[1], sets, tiers)
+            "crystal" -> crystalGift(split[1], tiers)
+            "shard" -> shardGift(split[1], sets)
             else -> fail("invalid-item")
         }
 
@@ -58,22 +62,21 @@ internal fun CommandBuilder<CommandSender>.giveCommand() = subcommand(
     completes {
         when {
             args.size == 1 -> playerNames()
-            args.size == 2 -> itemCompletions()
-            args[1].startsWith("set:") -> setCompletions(args.size, args[1].removePrefix("set:"))
+            args.size == 2 -> itemCompletions(sets, tiers)
+            args[1].startsWith("set:") -> setCompletions(args.size, sets.getSet(args[1].removePrefix("set:")), tiers)
             args.size == SLOT_INDEX + 1 -> itemAmountCompletions
             else -> emptyList()
         }
     }
 }
 
-private fun itemCompletions(): List<String> =
-    ArmorSets.values().map { "set:${it.id}" } +
-        ArmorSets.values().map { "shard:${it.id}" } +
-        Tiers.values().map { "crystal:${it.id}" }
+private fun itemCompletions(sets: ArmorSetService, tiers: TierService): List<String> =
+    sets.getSets().map { "set:${it.id}" } +
+        sets.getSets().map { "shard:${it.id}" } +
+        tiers.getTiers().map { "crystal:${it.id}" }
 
-private fun setCompletions(size: Int, setId: String): List<String> = when (size) {
+private fun setCompletions(size: Int, set: ArmorSet?, tiers: TierService): List<String> = when (size) {
     SLOT_INDEX + 1 -> {
-        val set = ArmorSets.getByID(setId)
         ArmorSlot.entries
             .filter { it != ArmorSlot.ELYTRA || set == null || set.elytraEnabled }
             .map { it.name.lowercase() } + "full"
@@ -84,7 +87,7 @@ private fun setCompletions(size: Int, setId: String): List<String> = when (size)
     }
 
     TIER_INDEX + 1 -> {
-        Tiers.values().map { it.id }
+        tiers.getTiers().map { it.id }
     }
 
     SET_AMOUNT_INDEX + 1 -> {
@@ -107,31 +110,31 @@ private fun ArmorSet.slotsFor(arg: String?, fail: () -> Nothing): List<ArmorSlot
     }
 }
 
-private fun CommandContext<CommandSender>.setGift(id: String): Gift {
-    val set = ArmorSets.getByID(id) ?: fail("invalid-item")
+private fun CommandContext<CommandSender>.setGift(id: String, sets: ArmorSetService, tiers: TierService): Gift {
+    val set = sets.getSet(id) ?: fail("invalid-item")
     val slots = set.slotsFor(args.getOrNull(SLOT_INDEX)) { fail("invalid-item") }
     val advanced = args.getOrNull(ADVANCED_INDEX).toBoolean()
-    val tier = args.getOrNull(TIER_INDEX)?.let { Tiers.getByID(it) }
+    val tier = args.getOrNull(TIER_INDEX)?.let { tiers.getTier(it) }
 
     val items = slots.map { slot ->
-        val item = (if (advanced) set.getAdvancedItemStack(slot) else set.getItemStack(slot)).clone()
-        ArmorUtils.setTier(item, tier ?: set.getDefaultTier(getSlot(item)))
+        val item = set.pieces.item(slot, advanced).clone()
+        tiers.setTier(item, tier ?: tiers.findOrDefault(getSlot(item)?.let { set.pieces.defaultTierId(it) }))
         item
     }
 
-    return Gift("${set.id} Set", items, intOrDefault(SET_AMOUNT_INDEX, 1))
+    return Gift("${set.id} Set", items, intOrDefault(SET_AMOUNT_INDEX, default = 1))
 }
 
 @Suppress("DEPRECATION")
-private fun CommandContext<CommandSender>.crystalGift(id: String): Gift {
-    val tier = Tiers.getByID(id) ?: fail("invalid-item")
+private fun CommandContext<CommandSender>.crystalGift(id: String, tiers: TierService): Gift {
+    val tier = tiers.getTier(id) ?: fail("invalid-item")
     return Gift(tier.crystal.itemMeta!!.displayName, listOf(tier.crystal.clone()), amountAt(SLOT_INDEX))
 }
 
 @Suppress("DEPRECATION")
-private fun CommandContext<CommandSender>.shardGift(id: String): Gift {
-    val set = ArmorSets.getByID(id) ?: fail("invalid-item")
-    val shard = set.advancementShardItem
+private fun CommandContext<CommandSender>.shardGift(id: String, sets: ArmorSetService): Gift {
+    val set = sets.getSet(id) ?: fail("invalid-item")
+    val shard = set.pieces.shard
     return Gift(shard.itemMeta!!.displayName, listOf(shard.clone()), amountAt(SLOT_INDEX))
 }
 

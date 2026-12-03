@@ -1,11 +1,16 @@
 package com.willfp.ecoarmor.display
 
-import com.willfp.ecoarmor.plugin
-import com.willfp.ecoarmor.sets.ArmorSlot
-import com.willfp.ecoarmor.sets.ArmorUtils
+import com.willfp.ecoarmor.api.set.ArmorSlot
+import com.willfp.ecoarmor.core.config.ArmorSettings
+import com.willfp.ecoarmor.sets.service.ArmorHolderService
+import com.willfp.ecoarmor.sets.service.ArmorSet
+import com.willfp.ecoarmor.sets.service.PieceStore
+import com.willfp.ecoarmor.tiers.service.TierService
 import net.kyori.adventure.text.Component
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.meta.ItemMeta
 import org.bukkit.inventory.meta.LeatherArmorMeta
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.item.fast
 import wiki.ecohub.math.NumberUtils
 import wiki.ecohub.rules.holder.SimpleProvidedHolder
@@ -15,67 +20,31 @@ import wiki.ecohub.ui.display.DisplayModule
 import wiki.ecohub.ui.display.DisplayPriority
 import wiki.ecohub.ui.text.StringUtils
 
-object ArmorDisplay : DisplayModule(plugin, DisplayPriority.LOWEST) {
+/** Shows set pieces, upgrade crystals and advancement shards as configured. */
+class ArmorDisplay(
+    plugin: EcoPlugin,
+    private val pieces: PieceStore,
+    private val tiers: TierService,
+    private val holders: ArmorHolderService,
+    private val settings: ArmorSettings
+) : DisplayModule(plugin, DisplayPriority.LOWEST) {
     override fun display(context: DisplayContext) {
         val itemStack = context.getItemStack()
         val meta = itemStack.itemMeta ?: return
-        val set = ArmorUtils.getSetOnItem(meta)
+        val set = pieces.setOf(meta)
 
         if (set == null) {
-            val crystalTier = ArmorUtils.getCrystalTier(meta)
-            if (crystalTier != null) {
-                context.getLore().append(crystalTier.crystal.storedLore())
-            }
-
-            val shardSet = ArmorUtils.getShardSet(meta)
-            if (shardSet != null) {
-                context.getLore().append(shardSet.advancementShardItem.storedLore())
-                itemStack.itemMeta = shardSet.advancementShardItem.itemMeta
-            }
-
+            displayUpgradeItem(context, itemStack, meta)
             return
         }
 
         val slot = ArmorSlot.getSlot(itemStack) ?: return
-
-        val slotStack: ItemStack = if (ArmorUtils.isAdvanced(meta)) {
-            set.getAdvancedItemStack(slot)
-        } else {
-            set.getItemStack(slot)
-        }
-
-        val slotMeta = slotStack.itemMeta ?: return
-        val tier = ArmorUtils.getTier(meta) ?: set.getDefaultTier(slot)
-        val appliedTiers = ArmorUtils.getAppliedTiers(meta)
-
-        val tierPlaceholder = if (appliedTiers.size > 1) {
-            val separator = plugin.configYml.getString("armor-display.tier-list-separator")
-
-            when (plugin.configYml.getString("armor-display.tier-stack-format").lowercase()) {
-                "multiple" -> {
-                    val counts = appliedTiers.groupingBy { it }.eachCount()
-                    appliedTiers.distinct().joinToString(separator) {
-                        val count = counts.getValue(it)
-                        if (count > 1) "${count}x ${it.displayName}" else it.displayName
-                    }
-                }
-
-                "numeral" -> {
-                    val counts = appliedTiers.groupingBy { it }.eachCount()
-                    appliedTiers.distinct().joinToString(separator) {
-                        val count = counts.getValue(it)
-                        if (count > 1) "${it.displayName} ${NumberUtils.toNumeral(count)}" else it.displayName
-                    }
-                }
-
-                else -> appliedTiers.joinToString(separator) { it.displayName }
-            }
-        } else {
-            tier.displayName
-        }
+        val advanced = pieces.isAdvanced(meta)
+        val slotMeta = set.pieces.item(slot, advanced).itemMeta ?: return
+        val tierPlaceholder = tierPlaceholder(set, slot, meta)
 
         context.getLore().prepend(
-            set.getLore(slot, ArmorUtils.isAdvanced(meta))
+            set.pieces.lore(slot, advanced)
                 .map { it.replace("%tier%", tierPlaceholder) }
                 .map { StringUtils.formatToRichComponent(it, context.getPlaceholderContext()) }
         )
@@ -87,32 +56,54 @@ object ArmorDisplay : DisplayModule(plugin, DisplayPriority.LOWEST) {
         if (player != null) {
             val lines = mutableListOf<Component>()
 
-            lines.addAll(if (ArmorUtils.isAdvanced(meta)) {
-                SimpleProvidedHolder(set.advancedHolder).getNotMetLineComponents(player)
-            } else {
-                SimpleProvidedHolder(set.regularHolder).getNotMetLineComponents(player)
-            })
+            lines.addAll(SimpleProvidedHolder(set.holders.fullSet(advanced)).getNotMetLineComponents(player))
 
             // Lovely.
-            lines.addAll(set.getSpecificHolder(itemStack)?.getNotMetLineComponents(player) ?: emptyList())
+            lines.addAll(holders.slotHolder(set, itemStack)?.getNotMetLineComponents(player).orEmpty())
 
             if (lines.isNotEmpty()) {
                 context.getLore().append(listOf(Component.empty()) + lines)
             }
         }
 
-        if (plugin.configYml.getBool("update-item-names")) {
+        if (settings.updateItemNames) {
             @Suppress("DEPRECATION")
             meta.setDisplayName(slotMeta.displayName)
         }
 
-        if (meta is LeatherArmorMeta && slotMeta is LeatherArmorMeta
-            && plugin.configYml.getBool("update-leather-colors")
-        ) {
+        if (meta is LeatherArmorMeta && slotMeta is LeatherArmorMeta && settings.updateLeatherColors) {
             meta.setColor(slotMeta.color)
         }
 
         itemStack.itemMeta = meta
+    }
+
+    private fun displayUpgradeItem(context: DisplayContext, itemStack: ItemStack, meta: ItemMeta) {
+        val crystalTier = tiers.crystalTier(itemStack)
+        if (crystalTier != null) {
+            context.getLore().append(crystalTier.crystal.storedLore())
+        }
+
+        val shardSet = pieces.shardSetOf(meta)
+        if (shardSet != null) {
+            context.getLore().append(shardSet.pieces.shard.storedLore())
+            itemStack.itemMeta = shardSet.pieces.shard.itemMeta
+        }
+    }
+
+    private fun tierPlaceholder(set: ArmorSet, slot: ArmorSlot, meta: ItemMeta): String {
+        val appliedTiers = tiers.appliedTiers(meta)
+
+        if (appliedTiers.size <= 1) {
+            return (tiers.tierOf(meta) ?: tiers.findOrDefault(set.pieces.defaultTierId(slot))).displayName
+        }
+
+        return settings.tierStackFormat.format(
+            appliedTiers,
+            settings.tierListSeparator,
+            { it.displayName },
+            { NumberUtils.toNumeral(it) }
+        )
     }
 
     private fun ItemStack.storedLore(): List<Component> =

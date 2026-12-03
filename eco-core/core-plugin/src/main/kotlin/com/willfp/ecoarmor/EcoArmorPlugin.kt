@@ -1,122 +1,177 @@
 package com.willfp.ecoarmor
 
-import org.bukkit.event.EventPriority
-import wiki.ecohub.game.block.guard.preventPlacing
+import com.willfp.ecoarmor.api.EcoArmorApi
+import com.willfp.ecoarmor.api.set.ArmorSetsManager
+import com.willfp.ecoarmor.api.tier.TiersManager
 import com.willfp.ecoarmor.commands.ecoArmorCommand
+import com.willfp.ecoarmor.core.config.ArmorSettings
+import com.willfp.ecoarmor.core.error.LoadReport
+import com.willfp.ecoarmor.core.persistence.ArmorItemKeys
+import com.willfp.ecoarmor.core.recipes.RecipeRegistrar
+import com.willfp.ecoarmor.core.registry.CategoryOptions
+import com.willfp.ecoarmor.core.registry.ConfigDrivenRegistry
 import com.willfp.ecoarmor.display.ArmorDisplay
-import com.willfp.ecoarmor.libreforge.ConditionArmorIsAdvanced
-import com.willfp.ecoarmor.libreforge.ConditionHasArmorTier
-import com.willfp.ecoarmor.libreforge.ConditionIsWearingSet
-import com.willfp.ecoarmor.libreforge.EffectCountTowardSet
-import com.willfp.ecoarmor.libreforge.EffectSetArmorAdvanced
-import com.willfp.ecoarmor.libreforge.EffectSetArmorTier
-import com.willfp.ecoarmor.libreforge.FilterArmorSet
-import com.willfp.ecoarmor.libreforge.FilterArmorTier
-import com.willfp.ecoarmor.libreforge.MutatorArmorPieceToItem
-import com.willfp.ecoarmor.libreforge.TriggerAdvanceArmor
-import com.willfp.ecoarmor.libreforge.TriggerEquipArmorSet
-import com.willfp.ecoarmor.libreforge.TriggerUnequipArmorSet
-import com.willfp.ecoarmor.libreforge.TriggerUpgradeArmorTier
-import com.willfp.ecoarmor.sets.ArmorSetEquipSoundListeners
-import com.willfp.ecoarmor.sets.ArmorSets
-import com.willfp.ecoarmor.sets.ArmorUtils
-import com.willfp.ecoarmor.sets.EffectiveDurabilityListener
-import com.willfp.ecoarmor.sets.PlayerArmorSetEventListeners
-import com.willfp.ecoarmor.upgrades.AdvancementShardListener
-import com.willfp.ecoarmor.upgrades.CrystalListener
-import com.willfp.ecoarmor.upgrades.TierArgParser
-import com.willfp.ecoarmor.upgrades.Tiers
+import com.willfp.ecoarmor.libreforge.LibreforgeRegistrations
+import com.willfp.ecoarmor.sets.integration.AdvancementShardHandler
+import com.willfp.ecoarmor.sets.integration.ArmorSetLoader
+import com.willfp.ecoarmor.sets.integration.EffectiveDurabilityListener
+import com.willfp.ecoarmor.sets.integration.EquipTrackerListener
+import com.willfp.ecoarmor.sets.integration.SetHolderCompiler
+import com.willfp.ecoarmor.sets.integration.SetPieceFactory
+import com.willfp.ecoarmor.sets.integration.ShardFactory
+import com.willfp.ecoarmor.sets.service.AdvancementService
+import com.willfp.ecoarmor.sets.service.ArmorHolderService
+import com.willfp.ecoarmor.sets.service.ArmorSet
+import com.willfp.ecoarmor.sets.service.ArmorSetService
+import com.willfp.ecoarmor.sets.service.CountedPieceService
+import com.willfp.ecoarmor.sets.service.EquipTracker
+import com.willfp.ecoarmor.sets.service.PieceStore
+import com.willfp.ecoarmor.sets.ui.EquipSounds
+import com.willfp.ecoarmor.tiers.integration.CrystalHandler
+import com.willfp.ecoarmor.tiers.integration.TierArgParser
+import com.willfp.ecoarmor.tiers.integration.TierLoader
+import com.willfp.ecoarmor.tiers.service.CrystalService
+import com.willfp.ecoarmor.tiers.service.Tier
+import com.willfp.ecoarmor.tiers.service.TierModifierWriter
+import com.willfp.ecoarmor.tiers.service.TierService
+import com.willfp.ecoarmor.tiers.service.TierStore
 import org.bukkit.entity.LivingEntity
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.inventory.meta.ItemMeta
+import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.config.LegacyLocation
 import wiki.ecohub.config.category.NativeConfigCategory
 import wiki.ecohub.core.command.EcoCommand
 import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.block.guard.preventPlacing
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.modules.menus.drag.DragAndDropHandlers
 import wiki.ecohub.modules.menus.drag.DragAndDropSettings
-import wiki.ecohub.rules.condition.Conditions
-import wiki.ecohub.rules.effect.Effects
-import wiki.ecohub.rules.filter.Filters
 import wiki.ecohub.rules.holder.registerSpecificHolderProvider
-import wiki.ecohub.rules.mutator.Mutators
-import wiki.ecohub.rules.trigger.Triggers
 import wiki.ecohub.ui.display.DisplayModule
 
-internal lateinit var plugin: EcoArmorPlugin
-    private set
-
+/** Composition root: wiring only. */
 class EcoArmorPlugin : EcoPlugin() {
-    init {
-        plugin = this
-        Items.registerArgParser(TierArgParser())
+    private val report = LoadReport().apply { quiet = true }
+    private val settings = ArmorSettings(this)
+    private val keys = ArmorItemKeys(this)
+    private val tierRecipes = RecipeRegistrar(this)
+    private val setRecipes = RecipeRegistrar(this)
+
+    private val pieces = PieceStore(keys, ::findSet)
+    private val tierStore = TierStore(keys)
+
+    private val tiers: ConfigDrivenRegistry<Tier> = ConfigDrivenRegistry(
+        id = "tier",
+        directory = "tiers",
+        displayName = "tiers",
+        loader = TierLoader(this, tierStore, tierRecipes),
+        report = report,
+        options = CategoryOptions(
+            legacyLocation = LegacyLocation(filename = "ecoarmor.yml", section = "tiers"),
+            supportsSharing = false,
+            onBeforeReload = tierRecipes::unregisterAll
+        )
+    )
+
+    private val tierService = TierService(tiers, tierStore, TierModifierWriter(), ::isSetPiece)
+
+    private val sets: ConfigDrivenRegistry<ArmorSet> = ConfigDrivenRegistry(
+        id = "set",
+        directory = "sets",
+        displayName = "sets",
+        loader = ArmorSetLoader(
+            this,
+            SetHolderCompiler(this),
+            SetPieceFactory(this, keys, pieces, tierService, settings),
+            ShardFactory(this, keys, pieces, setRecipes),
+            setRecipes,
+            tierService
+        ),
+        report = report,
+        options = CategoryOptions(
+            legacyLocation = LegacyLocation(filename = "ecoarmor.yml", section = "sets"),
+            onBeforeReload = setRecipes::unregisterAll
+        )
+    )
+
+    private val counted = CountedPieceService(::findSet)
+    private val setService = ArmorSetService(sets, pieces, counted)
+    private val equipTracker = EquipTracker(this)
+    private val holderService = ArmorHolderService(setService, pieces, equipTracker)
+    private val crystals = CrystalService(tierService, ::isSetPiece)
+    private val advancement = AdvancementService(pieces)
+
+    private val crystalHandler = CrystalHandler(crystals, tierService)
+    private val shardHandler = AdvancementShardHandler(advancement)
+    private val display = ArmorDisplay(this, pieces, tierService, holderService, settings)
+
+    private val api = object : EcoArmorApi {
+        override val sets: ArmorSetsManager = setService
+        override val tiers: TiersManager = tierService
     }
 
     override fun handleLoad() {
-        Conditions.register(ConditionIsWearingSet)
-        Conditions.register(ConditionHasArmorTier)
-        Conditions.register(ConditionArmorIsAdvanced)
-        Triggers.register(TriggerAdvanceArmor)
-        Triggers.register(TriggerUpgradeArmorTier)
-        Triggers.register(TriggerEquipArmorSet)
-        Triggers.register(TriggerUnequipArmorSet)
-        Effects.register(EffectSetArmorTier)
-        Effects.register(EffectSetArmorAdvanced)
-        Effects.register(EffectCountTowardSet)
-        Mutators.register(MutatorArmorPieceToItem)
-        Filters.register(FilterArmorSet)
-        Filters.register(FilterArmorTier)
+        Items.registerArgParser(TierArgParser(tierService))
+        LibreforgeRegistrations(this, setService, pieces, tierService, counted).register()
     }
 
     override fun handleEnable() {
-        registerSpecificHolderProvider<LivingEntity> {
-            ArmorUtils.getActiveHolders(it)
-        }
+        registerSpecificHolderProvider<LivingEntity> { holderService.holders(it) }
 
-        DragAndDropHandlers.register(
-            CrystalListener,
-            DragAndDropSettings(allowCraftingTableNonResultSlot = true)
-        )
-        DragAndDropHandlers.register(
-            AdvancementShardListener,
-            DragAndDropSettings(allowCraftingTableNonResultSlot = true)
-        )
+        DragAndDropHandlers.register(crystalHandler, DragAndDropSettings(allowCraftingTableNonResultSlot = true))
+        DragAndDropHandlers.register(shardHandler, DragAndDropSettings(allowCraftingTableNonResultSlot = true))
 
-        preventPlacing(EventPriority.HIGHEST) { ArmorUtils.getSetOnItem(it) != null }
-        preventPlacing { ArmorUtils.getCrystalTier(it) != null }
+        preventPlacing(EventPriority.HIGHEST) { pieces.setOf(it) != null }
+        preventPlacing { tierService.crystalTier(it) != null }
+
+        server.servicesManager.register(EcoArmorApi::class.java, api, this, ServicePriority.Normal)
     }
 
     override fun handleReload() {
-        ArmorUtils.clearCache()
+        equipTracker.clear()
+
+        val legacyTierIds = tierService.getTiers()
+            .mapNotNull { tier -> tier.id.takeIf { tier.usesLegacyStats } }
+            .sorted()
+        if (legacyTierIds.isNotEmpty()) {
+            logger.warning(
+                "Tiers using deprecated stat options: ${legacyTierIds.joinToString()}. " +
+                    "They still work but will be removed in a future version; " +
+                    "move them to components with attribute_modifiers."
+            )
+        }
+
+        if (!report.quiet) {
+            logger.info(report.summary())
+        }
+        report.reset()
+    }
+
+    override fun handleAfterLoad() {
+        report.quiet = false
     }
 
     override fun handleDisable() {
         DragAndDropHandlers.unregisterAll("ecoarmor")
     }
 
-    override fun loadConfigCategories(): List<NativeConfigCategory> {
-        return listOf(
-            Tiers,
-            ArmorSets
-        )
-    }
+    override fun loadConfigCategories(): List<NativeConfigCategory> = listOf(tiers, sets)
 
-    override fun loadPluginCommands(): List<EcoCommand> {
-        return listOf(
-            ecoArmorCommand()
-        )
-    }
+    override fun loadPluginCommands(): List<EcoCommand> = listOf(ecoArmorCommand(setService, tierService))
 
-    override fun loadListeners(): List<Listener> {
-        return listOf(
-            CrystalListener,
-            EffectiveDurabilityListener,
-            ArmorSetEquipSoundListeners,
-            PlayerArmorSetEventListeners
-        )
-    }
+    override fun loadListeners(): List<Listener> = listOf(
+        crystalHandler,
+        EffectiveDurabilityListener(pieces),
+        EquipSounds(),
+        EquipTrackerListener(equipTracker)
+    )
+
+    private fun findSet(id: String): ArmorSet? = sets.find(id)
+
+    private fun isSetPiece(meta: ItemMeta): Boolean = pieces.setOf(meta) != null
 
     @Suppress("OVERRIDE_DEPRECATION")
-    override fun createDisplayModule(): DisplayModule {
-        return ArmorDisplay
-    }
+    override fun createDisplayModule(): DisplayModule = display
 }
