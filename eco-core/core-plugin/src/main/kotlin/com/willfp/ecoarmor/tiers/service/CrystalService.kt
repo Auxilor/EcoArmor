@@ -1,7 +1,7 @@
 package com.willfp.ecoarmor.tiers.service
 
 import com.willfp.ecoarmor.api.event.ArmorTierEvent
-import org.bukkit.Bukkit
+import com.willfp.ecoarmor.core.event.EventDispatcher
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
@@ -9,6 +9,7 @@ import org.bukkit.inventory.meta.ItemMeta
 /** Upgrading pieces with upgrade crystals. */
 class CrystalService(
     private val tiers: TierService,
+    private val events: EventDispatcher,
     /** If the item is a piece of a loaded set. */
     private val isSetPiece: (ItemMeta) -> Boolean
 ) {
@@ -40,9 +41,6 @@ class CrystalService(
         return allowed && (!tier.additive || tiers.canApplyAdditive(piece, tier))
     }
 
-    private fun fireTierEvent(player: Player, piece: ItemStack, tier: Tier, previousTier: Tier?): Boolean {
-        val tierEvent = ArmorTierEvent(player, piece, tier, previousTier)
-        Bukkit.getPluginManager().callEvent(tierEvent)
-        return !tierEvent.isCancelled
-    }
+    private fun fireTierEvent(player: Player, piece: ItemStack, tier: Tier, previousTier: Tier?): Boolean =
+        events.dispatch(ArmorTierEvent(player, piece, tier, previousTier))
 }

@@ -1,11 +1,11 @@
 package com.willfp.ecoarmor
 
 import com.willfp.ecoarmor.api.EcoArmorApi
-import com.willfp.ecoarmor.api.set.ArmorSetsManager
-import com.willfp.ecoarmor.api.tier.TiersManager
 import com.willfp.ecoarmor.commands.ecoArmorCommand
+import com.willfp.ecoarmor.core.api.EcoArmorServices
 import com.willfp.ecoarmor.core.config.ArmorSettings
 import com.willfp.ecoarmor.core.error.LoadReport
+import com.willfp.ecoarmor.core.event.BukkitEventDispatcher
 import com.willfp.ecoarmor.core.persistence.ArmorItemKeys
 import com.willfp.ecoarmor.core.recipes.RecipeRegistrar
 import com.willfp.ecoarmor.core.registry.CategoryOptions
@@ -21,6 +21,7 @@ import com.willfp.ecoarmor.sets.integration.SetPieceFactory
 import com.willfp.ecoarmor.sets.integration.ShardFactory
 import com.willfp.ecoarmor.sets.service.AdvancementService
 import com.willfp.ecoarmor.sets.service.ArmorHolderService
+import com.willfp.ecoarmor.sets.service.ArmorPieceService
 import com.willfp.ecoarmor.sets.service.ArmorSet
 import com.willfp.ecoarmor.sets.service.ArmorSetService
 import com.willfp.ecoarmor.sets.service.CountedPieceService
@@ -32,9 +33,9 @@ import com.willfp.ecoarmor.tiers.integration.TierArgParser
 import com.willfp.ecoarmor.tiers.integration.TierLoader
 import com.willfp.ecoarmor.tiers.service.CrystalService
 import com.willfp.ecoarmor.tiers.service.Tier
-import com.willfp.ecoarmor.tiers.service.TierModifierWriter
 import com.willfp.ecoarmor.tiers.service.TierService
 import com.willfp.ecoarmor.tiers.service.TierStore
+import com.willfp.ecoarmor.tiers.service.UpgradeService
 import org.bukkit.entity.LivingEntity
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
@@ -75,7 +76,7 @@ class EcoArmorPlugin : EcoPlugin() {
         )
     )
 
-    private val tierService = TierService(tiers, tierStore, TierModifierWriter(), ::isSetPiece)
+    private val tierService = TierService(tiers, tierStore, ::isSetPiece)
 
     private val sets: ConfigDrivenRegistry<ArmorSet> = ConfigDrivenRegistry(
         id = "set",
@@ -98,19 +99,21 @@ class EcoArmorPlugin : EcoPlugin() {
 
     private val counted = CountedPieceService(::findSet)
     private val setService = ArmorSetService(sets, pieces, counted)
-    private val equipTracker = EquipTracker(this)
+    private val equipTracker = EquipTracker(this, BukkitEventDispatcher)
     private val holderService = ArmorHolderService(setService, pieces, equipTracker)
-    private val crystals = CrystalService(tierService, ::isSetPiece)
-    private val advancement = AdvancementService(pieces)
+    private val crystals = CrystalService(tierService, BukkitEventDispatcher, ::isSetPiece)
+    private val advancement = AdvancementService(pieces, BukkitEventDispatcher)
 
     private val crystalHandler = CrystalHandler(crystals, tierService)
     private val shardHandler = AdvancementShardHandler(advancement)
     private val display = ArmorDisplay(this, pieces, tierService, holderService, settings)
 
-    private val api = object : EcoArmorApi {
-        override val sets: ArmorSetsManager = setService
-        override val tiers: TiersManager = tierService
-    }
+    private val api = EcoArmorServices(
+        sets = setService,
+        tiers = tierService,
+        pieces = ArmorPieceService(pieces, setService, tierService, advancement),
+        upgrades = UpgradeService(tierService, crystals)
+    )
 
     override fun handleLoad() {
         Items.registerArgParser(TierArgParser(tierService))

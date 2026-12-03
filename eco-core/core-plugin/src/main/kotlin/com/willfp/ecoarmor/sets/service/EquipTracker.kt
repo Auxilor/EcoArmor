@@ -2,13 +2,17 @@ package com.willfp.ecoarmor.sets.service
 
 import com.willfp.ecoarmor.api.event.PlayerArmorSetEquipEvent
 import com.willfp.ecoarmor.api.event.PlayerArmorSetUnequipEvent
-import org.bukkit.entity.Player
-import wiki.ecohub.core.plugin.EcoPlugin
+import com.willfp.ecoarmor.core.event.EventDispatcher
 import java.util.Collections
 import java.util.WeakHashMap
+import org.bukkit.entity.Player
+import wiki.ecohub.core.plugin.EcoPlugin
 
 /** Remembers the full set each player wears, and fires the equip and unequip events when it changes. */
-class EquipTracker(private val plugin: EcoPlugin) {
+class EquipTracker(
+    private val plugin: EcoPlugin,
+    private val events: EventDispatcher
+) {
     private class WornState(val set: ArmorSet?, val advanced: Boolean)
 
     private val worn: MutableMap<Player, WornState> = Collections.synchronizedMap(WeakHashMap())
@@ -36,10 +40,10 @@ class EquipTracker(private val plugin: EcoPlugin) {
 
     private fun fireChange(player: Player, old: WornState?, set: ArmorSet?, advanced: Boolean) {
         if (old?.set != null) {
-            plugin.server.pluginManager.callEvent(PlayerArmorSetUnequipEvent(player, old.set, old.advanced))
+            events.dispatch(PlayerArmorSetUnequipEvent(player, old.set, old.advanced))
         }
         if (set != null) {
-            plugin.server.pluginManager.callEvent(PlayerArmorSetEquipEvent(player, set, advanced))
+            events.dispatch(PlayerArmorSetEquipEvent(player, set, advanced))
         }
     }
 

@@ -1,7 +1,7 @@
 package com.willfp.ecoarmor.commands
 
 import com.willfp.ecoarmor.api.set.ArmorSlot
-import com.willfp.ecoarmor.api.set.ArmorSlot.Companion.getSlot
+import com.willfp.ecoarmor.core.slots.ArmorSlots
 import com.willfp.ecoarmor.sets.service.ArmorSet
 import com.willfp.ecoarmor.sets.service.ArmorSetService
 import com.willfp.ecoarmor.tiers.service.TierService
@@ -101,7 +101,7 @@ private fun setCompletions(size: Int, set: ArmorSet?, tiers: TierService): List<
 
 private fun ArmorSet.slotsFor(arg: String?, fail: () -> Nothing): List<ArmorSlot> {
     val all = ArmorSlot.entries.filter { it != ArmorSlot.ELYTRA || elytraEnabled }
-    val slot = arg?.let { getSlot(it) }
+    val slot = arg?.let { ArmorSlots.fromName(it) }
 
     return when {
         arg == null || slot == null && arg.equals("full", ignoreCase = true) -> all
@@ -118,7 +118,8 @@ private fun CommandContext<CommandSender>.setGift(id: String, sets: ArmorSetServ
 
     val items = slots.map { slot ->
         val item = set.pieces.item(slot, advanced).clone()
-        tiers.setTier(item, tier ?: tiers.findOrDefault(getSlot(item)?.let { set.pieces.defaultTierId(it) }))
+        val defaultTierId = ArmorSlots.fromItem(item)?.let { set.pieces.defaultTierId(it) }
+        tiers.setTier(item, tier ?: tiers.findOrDefault(defaultTierId))
         item
     }
 

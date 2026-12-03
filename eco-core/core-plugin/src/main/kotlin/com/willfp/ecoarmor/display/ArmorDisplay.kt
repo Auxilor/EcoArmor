@@ -2,6 +2,7 @@ package com.willfp.ecoarmor.display
 
 import com.willfp.ecoarmor.api.set.ArmorSlot
 import com.willfp.ecoarmor.core.config.ArmorSettings
+import com.willfp.ecoarmor.core.slots.ArmorSlots
 import com.willfp.ecoarmor.sets.service.ArmorHolderService
 import com.willfp.ecoarmor.sets.service.ArmorSet
 import com.willfp.ecoarmor.sets.service.PieceStore
@@ -38,7 +39,7 @@ class ArmorDisplay(
             return
         }
 
-        val slot = ArmorSlot.getSlot(itemStack) ?: return
+        val slot = ArmorSlots.fromItem(itemStack) ?: return
         val advanced = pieces.isAdvanced(meta)
         val slotMeta = set.pieces.item(slot, advanced).itemMeta ?: return
         val tierPlaceholder = tierPlaceholder(set, slot, meta)

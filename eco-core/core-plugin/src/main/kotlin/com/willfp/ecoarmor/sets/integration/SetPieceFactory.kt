@@ -3,8 +3,10 @@ package com.willfp.ecoarmor.sets.integration
 import com.willfp.ecoarmor.api.set.ArmorSlot
 import com.willfp.ecoarmor.core.config.ArmorSettings
 import com.willfp.ecoarmor.core.persistence.ArmorItemKeys
+import com.willfp.ecoarmor.core.slots.ArmorSlots
 import com.willfp.ecoarmor.sets.service.PieceStore
 import com.willfp.ecoarmor.tiers.service.TierService
+import java.util.Locale
 import org.bukkit.Bukkit
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
@@ -16,7 +18,6 @@ import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
 import wiki.ecohub.game.item.withComponents
 import wiki.ecohub.ui.display.Display
-import java.util.Locale
 
 /** Builds a set's piece items and registers them as custom items. */
 class SetPieceFactory(
@@ -87,7 +88,7 @@ class SetPieceFactory(
     }
 
     private fun matches(test: ItemStack, built: ItemStack, id: String, advanced: Boolean): Boolean =
-        ArmorSlot.getSlot(test) === ArmorSlot.getSlot(built) &&
+        ArmorSlots.fromItem(test) === ArmorSlots.fromItem(built) &&
             pieces.isAdvanced(test) == advanced &&
             pieces.setOf(test)?.id == id
 

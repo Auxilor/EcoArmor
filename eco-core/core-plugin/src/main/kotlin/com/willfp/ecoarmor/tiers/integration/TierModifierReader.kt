@@ -1,7 +1,9 @@
 package com.willfp.ecoarmor.tiers.integration
 
 import com.willfp.ecoarmor.api.set.ArmorSlot
+import com.willfp.ecoarmor.core.slots.slotGroup
 import com.willfp.ecoarmor.tiers.service.TierModifier
+import java.util.Locale
 import org.bukkit.NamespacedKey
 import org.bukkit.attribute.AttributeModifier
 import org.bukkit.inventory.EquipmentSlotGroup
@@ -10,7 +12,6 @@ import wiki.ecohub.config.ConfigWarning
 import wiki.ecohub.config.ViolationContext
 import wiki.ecohub.config.toPlainValues
 import wiki.ecohub.game.entity.attributeOf
-import java.util.Locale
 
 private const val ATTRIBUTE_MODIFIERS = "minecraft:attribute_modifiers"
 

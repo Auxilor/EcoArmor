@@ -3,6 +3,7 @@ package com.willfp.ecoarmor.tiers.service
 import com.willfp.ecoarmor.api.set.ArmorSlot
 import com.willfp.ecoarmor.api.tier.TiersManager
 import com.willfp.ecoarmor.core.registry.ConfigDrivenRegistry
+import com.willfp.ecoarmor.core.slots.ArmorSlots
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 
@@ -10,7 +11,6 @@ import org.bukkit.inventory.meta.ItemMeta
 class TierService(
     private val tiers: ConfigDrivenRegistry<Tier>,
     private val store: TierStore,
-    private val modifiers: TierModifierWriter,
     /** If the item is a piece of a loaded set. */
     private val isSetPiece: (ItemMeta) -> Boolean
 ) : TiersManager {
@@ -52,7 +52,7 @@ class TierService(
     /** Puts [item] on [tier] and rewrites its stats; ignored for items that are not set pieces. */
     fun setTier(item: ItemStack, tier: Tier) {
         val meta = item.itemMeta ?: return
-        val slot = ArmorSlot.getSlot(item)
+        val slot = ArmorSlots.fromItem(item)
         val properties = slot?.let { tier.properties[it] }
 
         val blocked = !store.hasSetKey(meta) || tier.additive && !canApplyAdditive(item, tier)
@@ -75,8 +75,8 @@ class TierService(
 
     private fun write(meta: ItemMeta, tier: Tier, slot: ArmorSlot, properties: TierProperties) {
         store.writeTierId(meta, tier.id)
-        modifiers.removeAll(meta)
-        modifiers.add(meta, slot, properties)
+        TierModifierWriter.removeAll(meta)
+        TierModifierWriter.add(meta, slot, properties)
     }
 
     private companion object {

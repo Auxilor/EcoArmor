@@ -73,11 +73,11 @@ class ConditionIsWearingSet(
         if (partial) {
             val set = sets.getSet(setId) ?: return false
 
-            if (sets.wornCounts(entity)[set] ?: 0 < config.getInt("amount")) {
+            if (sets.getWornCounts(entity)[set] ?: 0 < config.getInt("amount")) {
                 return false
             }
         } else {
-            if (sets.fullSet(entity)?.id != setId) {
+            if (sets.getWornSet(entity)?.id != setId) {
                 return false
             }
         }

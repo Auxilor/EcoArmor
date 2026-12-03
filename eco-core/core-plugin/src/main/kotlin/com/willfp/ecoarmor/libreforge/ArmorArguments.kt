@@ -1,6 +1,7 @@
 package com.willfp.ecoarmor.libreforge
 
 import com.willfp.ecoarmor.api.set.ArmorSlot
+import com.willfp.ecoarmor.core.slots.ArmorSlots
 import com.willfp.ecoarmor.sets.service.PieceStore
 import com.willfp.ecoarmor.tiers.service.TierService
 import org.bukkit.inventory.ItemStack
@@ -18,7 +19,7 @@ internal val slotChoices = ArmorSlot.entries.map { it.name.lowercase() }
  * [Config.has] themselves to tell an absent slot from an invalid one.
  */
 internal fun Config.getArmorSlot(key: String = "slot"): ArmorSlot? =
-    ArmorSlot.getSlot(this.getString(key))
+    ArmorSlots.fromName(this.getString(key))
 
 /**
  * Get if an item is an armor piece on one of the given [tierIds].

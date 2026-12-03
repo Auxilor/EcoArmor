@@ -1,6 +1,7 @@
 package com.willfp.ecoarmor.sets.service
 
-import com.willfp.ecoarmor.api.set.ArmorSlot
+import com.willfp.ecoarmor.core.slots.ArmorSlots
+import com.willfp.ecoarmor.sets.model.WornSets
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -26,7 +27,7 @@ class ArmorHolderService(
 
         val itemSets = equipment.map { item -> item?.let { pieces.setOf(it) } }
 
-        val setCounts = sets.wornCounts(itemSets, entity)
+        val setCounts = WornSets.count(itemSets, sets.getCountedPieces(entity))
         val fullSet = sets.fullSet(setCounts)
         val advanced = sets.isWearingAdvanced(equipment, fullSet, entity)
 
@@ -56,7 +57,7 @@ class ArmorHolderService(
 
     /** The holder for [item]'s own slot effects, regular or advanced to match the item. */
     fun slotHolder(set: ArmorSet, item: ItemStack): ItemProvidedHolder? {
-        val slot = ArmorSlot.getSlot(item) ?: return null
+        val slot = ArmorSlots.fromItem(item) ?: return null
         return ItemProvidedHolder(set.holders.slot(slot, pieces.isAdvanced(item)), item)
     }
 
@@ -69,7 +70,7 @@ class ArmorHolderService(
             }
 
     private fun slotHolders(set: ArmorSet, item: ItemStack): List<ItemProvidedHolder> {
-        val slot = ArmorSlot.getSlot(item) ?: return emptyList()
+        val slot = ArmorSlots.fromItem(item) ?: return emptyList()
         val regularHolder = ItemProvidedHolder(set.holders.slot(slot, advanced = false), item)
         val advancedHolder = ItemProvidedHolder(set.holders.slot(slot, advanced = true), item)
 
