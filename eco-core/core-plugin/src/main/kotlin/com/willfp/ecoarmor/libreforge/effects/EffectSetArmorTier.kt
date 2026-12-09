@@ -1,6 +1,6 @@
 package com.willfp.ecoarmor.libreforge.effects
 
-import com.willfp.ecoarmor.libreforge.getArmorSlot
+import com.willfp.ecoarmor.libreforge.editArmorPiece
 import com.willfp.ecoarmor.libreforge.slotChoices
 import com.willfp.ecoarmor.sets.service.ArmorSetService
 import com.willfp.ecoarmor.sets.service.PieceStore
@@ -36,8 +36,8 @@ class EffectSetArmorTier(
 
     override val arguments = arguments {
         require(
-            "tier",
-            "You must specify the tier!",
+            name = "tier",
+            message = "You must specify the tier!",
             description = "The ID of the tier to set.",
             type = ArgType.STRING,
             example = "mythic"
@@ -54,27 +54,6 @@ class EffectSetArmorTier(
     override fun onTrigger(config: Config, data: TriggerData, compileData: NoCompileData): Boolean {
         val tier = tiers.getTier(config.getString("tier")) ?: return false
 
-        if (config.has("slot")) {
-            val slot = config.getArmorSlot() ?: return false
-            val player = data.player ?: return false
-            val item = sets.itemInSlot(player, slot) ?: return false
-
-            if (pieces.setOf(item) == null) {
-                return false
-            }
-
-            tiers.setTier(item, tier)
-            player.equipment.setItem(slot.slot, item)
-            return true
-        }
-
-        val item = data.foundItem ?: return false
-
-        if (pieces.setOf(item) == null) {
-            return false
-        }
-
-        tiers.setTier(item, tier)
-        return true
+        return data.editArmorPiece(config, sets, pieces) { tiers.setTier(it, tier) }
     }
 }

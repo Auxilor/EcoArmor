@@ -36,9 +36,12 @@ class ArmorDisplay(
 
         if (set == null) {
             displayUpgradeItem(context, itemStack, meta)
-            return
+        } else {
+            displayPiece(context, itemStack, meta, set)
         }
+    }
 
+    private fun displayPiece(context: DisplayContext, itemStack: ItemStack, meta: ItemMeta, set: ArmorSet) {
         val slot = ArmorSlots.fromItem(itemStack) ?: return
         val advanced = pieces.isAdvanced(meta)
         val slotMeta = set.pieces.item(slot, advanced).itemMeta ?: return
@@ -46,11 +49,11 @@ class ArmorDisplay(
 
         context.getLore().prepend(
             set.pieces.lore(slot, advanced)
-                .map { it.replace("%tier%", tierPlaceholder) }
+                .map { it.replace(oldValue = "%tier%", newValue = tierPlaceholder) }
                 .map { StringUtils.formatToRichComponent(it, context.getPlaceholderContext()) }
         )
 
-        meta.addItemFlags(*slotMeta.itemFlags.toTypedArray())
+        slotMeta.itemFlags.forEach { meta.addItemFlags(it) }
 
         val player = context.getPlayer()
 
@@ -59,7 +62,6 @@ class ArmorDisplay(
 
             lines.addAll(SimpleProvidedHolder(set.holders.fullSet(advanced)).getNotMetLineComponents(player))
 
-            // Lovely.
             lines.addAll(holders.slotHolder(set, itemStack)?.getNotMetLineComponents(player).orEmpty())
 
             if (lines.isNotEmpty()) {

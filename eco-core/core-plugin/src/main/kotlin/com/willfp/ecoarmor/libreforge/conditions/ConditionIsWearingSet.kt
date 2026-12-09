@@ -5,6 +5,7 @@ import com.willfp.ecoarmor.sets.service.ArmorSetService
 import com.willfp.ecoarmor.sets.service.PieceStore
 import com.willfp.ecoarmor.tiers.service.TierService
 import org.bukkit.entity.LivingEntity
+import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
@@ -31,8 +32,8 @@ class ConditionIsWearingSet(
 
     override val arguments = arguments {
         require(
-            "set",
-            "You must specify the set name!",
+            name = "set",
+            message = "You must specify the set name!",
             description = "The ID of the armor set the entity must be wearing.",
             type = ArgType.STRING
         )
@@ -45,7 +46,7 @@ class ConditionIsWearingSet(
         )
         optional(
             "advanced",
-            description = "If specified, also requires the worn set to be in its advanced (or non-advanced) form to match this value.",
+            description = "If specified, also requires the set's advanced state to match this value.",
             type = ArgType.BOOLEAN
         )
         optional(
@@ -62,46 +63,56 @@ class ConditionIsWearingSet(
         holder: ProvidedHolder,
         compileData: NoCompileData
     ): Boolean {
-        val entity = dispatcher.get<LivingEntity>() ?: return false
         val setId = config.getString("set")
+        val entity = dispatcher.get<LivingEntity>()
+        val setPieces = entity?.equipment?.run {
+            armorContents.filterNotNull().filter { pieces.setOf(it)?.id == setId }
+        }
 
-        val equipment = entity.equipment?.armorContents?.toList() ?: return false
-        val setPieces = equipment.filterNotNull().filter { pieces.setOf(it)?.id == setId }
+        if (entity == null || setPieces == null) {
+            return false
+        }
 
         val partial = config.has("amount")
 
+        return isWearingEnough(entity, setId, config, partial) &&
+            matchesAdvanced(entity, setPieces, config, partial) &&
+            matchesTiers(setPieces, config)
+    }
+
+    private fun isWearingEnough(entity: LivingEntity, setId: String, config: Config, partial: Boolean): Boolean =
         if (partial) {
-            val set = sets.getSet(setId) ?: return false
-
-            if (sets.getWornCounts(entity)[set] ?: 0 < config.getInt("amount")) {
-                return false
-            }
+            sets.getSet(setId)?.let { set -> sets.getWornCounts(entity)[set] ?: 0 >= config.getInt("amount") } == true
         } else {
-            if (sets.getWornSet(entity)?.id != setId) {
-                return false
-            }
+            sets.getWornSet(entity)?.id == setId
         }
 
-        if (config.has("advanced")) {
-            val advanced = if (partial) {
-                setPieces.isNotEmpty() && setPieces.all { pieces.isAdvanced(it) }
-            } else {
-                sets.isWearingAdvanced(entity)
-            }
-
-            if (advanced != config.getBool("advanced")) {
-                return false
-            }
+    private fun matchesAdvanced(
+        entity: LivingEntity,
+        setPieces: List<ItemStack>,
+        config: Config,
+        partial: Boolean
+    ): Boolean {
+        if (!config.has("advanced")) {
+            return true
         }
 
-        if (config.has("tier") || config.has("tiers")) {
-            val tiers = config.getStrings("tiers", "tier")
-
-            if (setPieces.isEmpty() || !setPieces.all { it.isOnTier(tiers, pieces, tierService) }) {
-                return false
-            }
+        val advanced = if (partial) {
+            setPieces.isNotEmpty() && setPieces.all { pieces.isAdvanced(it) }
+        } else {
+            sets.isWearingAdvanced(entity)
         }
 
-        return true
+        return advanced == config.getBool("advanced")
+    }
+
+    private fun matchesTiers(setPieces: List<ItemStack>, config: Config): Boolean {
+        if (!config.has("tier") && !config.has("tiers")) {
+            return true
+        }
+
+        val tiers = config.getStrings(pluralPath = "tiers", singularPath = "tier")
+
+        return setPieces.isNotEmpty() && setPieces.all { it.isOnTier(tiers, pieces, tierService) }
     }
 }

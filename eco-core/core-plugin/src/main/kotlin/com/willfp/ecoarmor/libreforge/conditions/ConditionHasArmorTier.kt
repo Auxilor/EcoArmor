@@ -37,7 +37,7 @@ class ConditionHasArmorTier(
     override val arguments = arguments {
         require(
             listOf("tiers", "tier"),
-            "You must specify the tier(s)!",
+            message = "You must specify the tier(s)!",
             description = "The IDs of the tiers the armor may be on.",
             type = ArgType.STRING_LIST,
             example = listOf("mythic", "ancient")
@@ -51,6 +51,9 @@ class ConditionHasArmorTier(
         )
     }
 
+    /**
+     * Effects attached to a single armor piece are provided that piece.
+     */
     override fun isMet(
         dispatcher: Dispatcher<*>,
         config: Config,
@@ -58,23 +61,21 @@ class ConditionHasArmorTier(
         compileData: NoCompileData
     ): Boolean {
         val entity = dispatcher.get<LivingEntity>() ?: return false
-        val tiers = config.getStrings("tiers", "tier")
+        val tiers = config.getStrings(pluralPath = "tiers", singularPath = "tier")
 
-        if (config.has("slot")) {
-            val slot = config.getArmorSlot() ?: return false
-            val item = sets.itemInSlot(entity, slot) ?: return false
-            return item.isOnTier(tiers, pieces, tierService)
+        return if (config.has("slot")) {
+            config.getArmorSlot()?.let { slot -> sets.itemInSlot(entity, slot) }
+                ?.isOnTier(tiers, pieces, tierService) == true
+        } else {
+            holder.getProvider<ItemStack>()?.isOnTier(tiers, pieces, tierService) ?: isFullSetOnTier(entity, tiers)
         }
+    }
 
-        // Effects attached to a single armor piece are provided that piece.
-        val provided = holder.getProvider<ItemStack>()
-        if (provided != null) {
-            return provided.isOnTier(tiers, pieces, tierService)
-        }
-
-        val equipment = entity.equipment?.armorContents?.toList() ?: return false
-        val set = sets.fullSet(equipment) ?: return false
-        val setPieces = equipment.filterNotNull().filter { pieces.setOf(it) == set }
+    private fun isFullSetOnTier(entity: LivingEntity, tiers: Collection<String>): Boolean {
+        val equipment = entity.equipment?.run { armorContents.toList() } ?: return false
+        val setPieces = sets.fullSet(equipment)
+            ?.let { set -> equipment.filterNotNull().filter { pieces.setOf(it) == set } }
+            .orEmpty()
 
         return setPieces.isNotEmpty() && setPieces.all { it.isOnTier(tiers, pieces, tierService) }
     }

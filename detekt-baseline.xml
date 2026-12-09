@@ -1,43 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>CognitiveComplexMethod:ConditionIsWearingSet.kt:ConditionIsWearingSet$override fun isMet: Boolean</ID>
-    <ID>CyclomaticComplexMethod:ConditionIsWearingSet.kt:ConditionIsWearingSet$override fun isMet: Boolean</ID>
-    <ID>ElseCaseInsteadOfExhaustiveWhen:ArmorSlot.kt:ArmorSlot$when (slot) { EquipmentSlot.HEAD -&gt; EquipmentSlotGroup.HEAD EquipmentSlot.CHEST -&gt; EquipmentSlotGroup.CHEST EquipmentSlot.LEGS -&gt; EquipmentSlotGroup.LEGS EquipmentSlot.FEET -&gt; EquipmentSlotGroup.FEET else -&gt; EquipmentSlotGroup.ANY }</ID>
-    <ID>ExpressionBodySyntax:ArmorAdvanceEvent.kt:ArmorAdvanceEvent$return handlerList</ID>
-    <ID>ExpressionBodySyntax:ArmorTierEvent.kt:ArmorTierEvent$return handlerList</ID>
-    <ID>ExpressionBodySyntax:FilterArmorSet.kt:FilterArmorSet$return config.getStrings(key)</ID>
-    <ID>ExpressionBodySyntax:FilterArmorTier.kt:FilterArmorTier$return config.getStrings(key)</ID>
-    <ID>ExpressionBodySyntax:PlayerArmorSetEquipEvent.kt:PlayerArmorSetEquipEvent$return handlerList</ID>
-    <ID>ExpressionBodySyntax:PlayerArmorSetEquipEvent.kt:PlayerArmorSetEquipEvent.Companion$return handlerList</ID>
-    <ID>ExpressionBodySyntax:PlayerArmorSetUnequipEvent.kt:PlayerArmorSetUnequipEvent$return handlerList</ID>
-    <ID>ExpressionBodySyntax:PlayerArmorSetUnequipEvent.kt:PlayerArmorSetUnequipEvent.Companion$return handlerList</ID>
-    <ID>IC002:ArmorArguments.kt:// Read from the meta rather than the item, as reading from the item writes</ID>
-    <ID>IC002:ArmorDisplay.kt:ArmorDisplay$// Lovely.</ID>
-    <ID>IC002:ConditionArmorIsAdvanced.kt:ConditionArmorIsAdvanced$// Effects attached to a single armor piece are provided that piece.</ID>
-    <ID>IC002:ConditionHasArmorTier.kt:ConditionHasArmorTier$// Effects attached to a single armor piece are provided that piece.</ID>
-    <ID>LabeledExpression:TierArgParser.kt:TierArgParser$@Predicate</ID>
-    <ID>MaxLineLength:ConditionIsWearingSet.kt:ConditionIsWearingSet$description = "If specified, also requires the worn set to be in its advanced (or non-advanced) form to match this value."</ID>
-    <ID>ReplaceSafeCallChainWithRun:ConditionHasArmorTier.kt:ConditionHasArmorTier$entity.equipment?.armorContents?.toList()</ID>
-    <ID>ReplaceSafeCallChainWithRun:ConditionIsWearingSet.kt:ConditionIsWearingSet$entity.equipment?.armorContents?.toList()</ID>
-    <ID>ReturnCount:ArmorArguments.kt:internal fun ItemStack.isOnTier: Boolean</ID>
-    <ID>ReturnCount:ArmorDisplay.kt:ArmorDisplay$override fun display</ID>
-    <ID>ReturnCount:ConditionArmorIsAdvanced.kt:ConditionArmorIsAdvanced$override fun isMet: Boolean</ID>
-    <ID>ReturnCount:ConditionHasArmorTier.kt:ConditionHasArmorTier$override fun isMet: Boolean</ID>
-    <ID>ReturnCount:ConditionIsWearingSet.kt:ConditionIsWearingSet$override fun isMet: Boolean</ID>
-    <ID>ReturnCount:EffectCountTowardSet.kt:EffectCountTowardSet$override fun onEnable</ID>
-    <ID>ReturnCount:EffectSetArmorAdvanced.kt:EffectSetArmorAdvanced$override fun onTrigger: Boolean</ID>
-    <ID>ReturnCount:EffectSetArmorTier.kt:EffectSetArmorTier$override fun onTrigger: Boolean</ID>
-    <ID>ReturnCount:FilterArmorSet.kt:FilterArmorSet$override fun isMet: Boolean</ID>
-    <ID>ReturnCount:MutatorArmorPieceToItem.kt:MutatorArmorPieceToItem$override fun mutate: TriggerData</ID>
-    <ID>SpreadOperator:ArmorDisplay.kt:ArmorDisplay$(*slotMeta.itemFlags.toTypedArray())</ID>
-    <ID>UnnamedParameterUse:ArmorDisplay.kt:ArmorDisplay$replace</ID>
-    <ID>UnnamedParameterUse:ConditionHasArmorTier.kt:ConditionHasArmorTier$getStrings</ID>
-    <ID>UnnamedParameterUse:ConditionIsWearingSet.kt:ConditionIsWearingSet$getStrings</ID>
-    <ID>UnnamedParameterUse:ConditionIsWearingSet.kt:ConditionIsWearingSet$require</ID>
-    <ID>UnnamedParameterUse:EffectCountTowardSet.kt:EffectCountTowardSet$require</ID>
-    <ID>UnnamedParameterUse:EffectSetArmorTier.kt:EffectSetArmorTier$require</ID>
-    <ID>UnnamedParameterUse:MutatorArmorPieceToItem.kt:MutatorArmorPieceToItem$require</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

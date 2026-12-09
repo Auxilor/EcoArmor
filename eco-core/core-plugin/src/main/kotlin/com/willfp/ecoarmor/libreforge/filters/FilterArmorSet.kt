@@ -22,17 +22,15 @@ class FilterArmorSet(
         "Passes automatically for triggers that are not related to an armor set."
     )
 
-    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> {
-        return config.getStrings(key)
-    }
+    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> = config.getStrings(key)
 
     override fun isMet(data: TriggerData, value: Collection<String>, compileData: NoCompileData): Boolean {
         val setId = when (val event = data.event) {
             is ArmorAdvanceEvent -> event.set.id
             is ArmorTierEvent -> pieces.setOf(event.item)?.id
             else -> return true
-        } ?: return false
+        }
 
-        return value.any { it.equals(setId, ignoreCase = true) }
+        return setId != null && value.any { it.equals(setId, ignoreCase = true) }
     }
 }
