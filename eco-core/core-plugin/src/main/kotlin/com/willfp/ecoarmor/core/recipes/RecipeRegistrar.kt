@@ -2,7 +2,7 @@ package com.willfp.ecoarmor.core.recipes
 
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.core.plugin.EcoPlugin
-import wiki.ecohub.modules.recipe.Recipes
+import wiki.ecohub.modules.recipe.crafting.Recipes
 import java.util.concurrent.ConcurrentHashMap
 
 /**
