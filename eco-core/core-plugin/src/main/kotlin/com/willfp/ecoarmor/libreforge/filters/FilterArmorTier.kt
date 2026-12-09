@@ -18,9 +18,7 @@ object FilterArmorTier : Filter<NoCompileData, Collection<String>>("armor_tier")
         "Passes automatically for triggers that are not related to an armor tier upgrade."
     )
 
-    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> {
-        return config.getStrings(key)
-    }
+    override fun getValue(config: Config, data: TriggerData?, key: String): Collection<String> = config.getStrings(key)
 
     override fun isMet(data: TriggerData, value: Collection<String>, compileData: NoCompileData): Boolean {
         val event = data.event as? ArmorTierEvent ?: return true

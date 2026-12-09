@@ -9,16 +9,12 @@ class PlayerArmorSetEquipEvent(
     override val set: ArmorSet,
     override val advanced: Boolean
 ) : PlayerArmorSetEvent(who, set, advanced) {
-    override fun getHandlers(): HandlerList {
-        return handlerList
-    }
+    override fun getHandlers(): HandlerList = handlerList
 
     companion object {
         private val handlerList = HandlerList()
 
         @JvmStatic
-        fun getHandlerList(): HandlerList {
-            return handlerList
-        }
+        fun getHandlerList(): HandlerList = handlerList
     }
 }

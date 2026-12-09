@@ -47,6 +47,9 @@ class ConditionArmorIsAdvanced(
         )
     }
 
+    /**
+     * Effects attached to a single armor piece are provided that piece.
+     */
     override fun isMet(
         dispatcher: Dispatcher<*>,
         config: Config,
@@ -56,18 +59,12 @@ class ConditionArmorIsAdvanced(
         val entity = dispatcher.get<LivingEntity>() ?: return false
         val required = if (config.has("advanced")) config.getBool("advanced") else true
 
-        if (config.has("slot")) {
-            val slot = config.getArmorSlot() ?: return false
-            val item = sets.itemInSlot(entity, slot) ?: return false
-            return pieces.isAdvanced(item) == required
+        val advanced = if (config.has("slot")) {
+            config.getArmorSlot()?.let { slot -> sets.itemInSlot(entity, slot) }?.let { pieces.isAdvanced(it) }
+        } else {
+            holder.getProvider<ItemStack>()?.let { pieces.isAdvanced(it) } ?: sets.isWearingAdvanced(entity)
         }
 
-        // Effects attached to a single armor piece are provided that piece.
-        val provided = holder.getProvider<ItemStack>()
-        if (provided != null) {
-            return pieces.isAdvanced(provided) == required
-        }
-
-        return sets.isWearingAdvanced(entity) == required
+        return advanced == required
     }
 }

@@ -35,8 +35,8 @@ class EffectCountTowardSet(
 
     override val arguments = arguments {
         require(
-            "set",
-            "You must specify the set!",
+            name = "set",
+            message = "You must specify the set!",
             description = "The ID of the armor set to count towards.",
             type = ArgType.STRING,
             example = "reaver"
@@ -65,11 +65,9 @@ class EffectCountTowardSet(
         holder: ProvidedHolder,
         compileData: NoCompileData
     ) {
-        if (dispatcher.get<LivingEntity>() == null) {
-            return
-        }
-
-        if (sets.getSets().any { it.holders.providesSetEffects(holder.holder) }) {
+        if (dispatcher.get<LivingEntity>() == null ||
+            sets.getSets().any { it.holders.providesSetEffects(holder.holder) }
+        ) {
             return
         }
 

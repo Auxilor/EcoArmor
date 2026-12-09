@@ -20,10 +20,7 @@ class TierArgParser(private val tiers: TierService) : LookupArgParser {
 
         item.editItemMeta<ItemMeta> { tiers.writeTierId(it, tier) }
 
-        return Predicate { test ->
-            val testMeta = test.itemMeta ?: return@Predicate false
-            tier == tiers.tierOf(testMeta)
-        }
+        return Predicate { test -> tier == test.itemMeta?.let { tiers.tierOf(it) } }
     }
 
     override fun serializeBack(item: ItemStack): String? {

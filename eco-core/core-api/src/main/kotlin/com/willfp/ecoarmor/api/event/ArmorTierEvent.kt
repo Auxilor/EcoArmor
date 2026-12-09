@@ -21,9 +21,7 @@ class ArmorTierEvent(
         this.cancelled = cancelled
     }
 
-    override fun getHandlers(): HandlerList {
-        return handlerList
-    }
+    override fun getHandlers(): HandlerList = handlerList
 
     companion object {
         @JvmStatic

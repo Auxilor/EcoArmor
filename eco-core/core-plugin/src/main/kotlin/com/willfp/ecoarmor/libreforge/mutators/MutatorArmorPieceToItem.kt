@@ -29,8 +29,8 @@ class MutatorArmorPieceToItem(
 
     override val arguments = arguments {
         require(
-            "slot",
-            "You must specify the slot!",
+            name = "slot",
+            message = "You must specify the slot!",
             description = "The slot to take the armor piece from.",
             type = ArgType.STRING,
             choices = slotChoices,
@@ -39,11 +39,9 @@ class MutatorArmorPieceToItem(
     }
 
     override fun mutate(data: TriggerData, config: Config, compileData: NoCompileData): TriggerData {
-        val slot = config.getArmorSlot() ?: return data
-        val player = data.player ?: return data
+        val slot = config.getArmorSlot()
+        val player = data.player
 
-        return data.copy(
-            item = sets.itemInSlot(player, slot)
-        )
+        return if (slot != null && player != null) data.copy(item = sets.itemInSlot(player, slot)) else data
     }
 }
