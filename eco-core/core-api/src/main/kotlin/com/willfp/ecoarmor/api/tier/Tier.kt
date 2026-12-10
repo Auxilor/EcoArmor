@@ -2,9 +2,12 @@ package com.willfp.ecoarmor.api.tier
 
 import com.willfp.ecoarmor.api.set.ArmorSlot
 
+/** An armor tier loaded from config. */
 interface Tier {
+    /** The tier's config id. */
     val id: String
 
+    /** The tier's display name. */
     val displayName: String
 
     /** If applying the tier adds to the tiers already on a piece instead of replacing them. */

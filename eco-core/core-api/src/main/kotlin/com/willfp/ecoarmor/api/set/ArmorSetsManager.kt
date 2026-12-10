@@ -2,9 +2,12 @@ package com.willfp.ecoarmor.api.set
 
 import org.bukkit.entity.LivingEntity
 
+/** Every loaded armor set. */
 interface ArmorSetsManager {
+    /** Every loaded set. */
     fun getSets(): Collection<ArmorSet>
 
+    /** The set with config id [id]; null when none exists. */
     fun getSet(id: String): ArmorSet?
 
     /** The full set [entity] is wearing, counting pieces given by the count_toward_set effect; null for none. */

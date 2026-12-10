@@ -7,6 +7,14 @@ import org.bukkit.event.HandlerList
 import org.bukkit.event.player.PlayerEvent
 import org.bukkit.inventory.ItemStack
 
+/**
+ * Called when a set piece is upgraded to a new tier with a crystal. Cancellable.
+ *
+ * @param who The player upgrading the piece.
+ * @property item The piece being upgraded.
+ * @property tier The tier being applied.
+ * @property previousTier The tier the piece was on before; null when none.
+ */
 class ArmorTierEvent(
     who: Player,
     val item: ItemStack,
@@ -23,7 +31,9 @@ class ArmorTierEvent(
 
     override fun getHandlers(): HandlerList = handlerList
 
+    /** Bukkit handler list holder. */
     companion object {
+        /** The handler list. */
         @JvmStatic
         val handlerList = HandlerList()
     }

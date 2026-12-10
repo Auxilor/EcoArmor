@@ -14,6 +14,7 @@ interface UpgradesManager {
     /** Puts [item] on [tier] without firing an event, as the set_armor_tier effect does. */
     fun setTier(item: ItemStack, tier: Tier)
 
+    /** A new upgrade crystal for [tier]. */
     fun createCrystal(tier: Tier): ItemStack
 
     /** The tier an upgrade crystal applies; null for any other item. */

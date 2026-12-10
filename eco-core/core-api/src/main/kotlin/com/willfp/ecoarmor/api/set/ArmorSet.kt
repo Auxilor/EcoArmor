@@ -1,6 +1,8 @@
 package com.willfp.ecoarmor.api.set
 
+/** An armor set loaded from config. */
 interface ArmorSet {
+    /** The set's config id. */
     val id: String
 
     /** How many pieces of the set must be worn for its full set effects. */

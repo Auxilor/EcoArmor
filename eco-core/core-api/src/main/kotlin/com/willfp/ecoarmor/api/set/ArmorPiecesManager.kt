@@ -11,6 +11,7 @@ interface ArmorPiecesManager {
     /** The armor slot [item] goes in, telling elytras from chestplates; null for other items. */
     fun getSlot(item: ItemStack): ArmorSlot?
 
+    /** If [item] is an advanced set piece. */
     fun isAdvanced(item: ItemStack): Boolean
 
     /** Advances or unadvances a piece without firing an event; ignored for items that are not pieces. */
@@ -19,6 +20,7 @@ interface ArmorPiecesManager {
     /** A new piece of [set], on the slot's default tier, as `/ecoarmor give` makes. */
     fun createPiece(set: ArmorSet, slot: ArmorSlot, advanced: Boolean): ItemStack
 
+    /** A new advancement shard for [set]. */
     fun createShard(set: ArmorSet): ItemStack
 
     /** The set an advancement shard advances; null for any other item. */
