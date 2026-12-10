@@ -1,120 +1,114 @@
 package com.willfp.ecoarmor.display
 
-import com.willfp.eco.core.display.Display
-import com.willfp.eco.core.display.DisplayContext
-import com.willfp.eco.core.display.DisplayModule
-import com.willfp.eco.core.display.DisplayPriority
-import com.willfp.eco.core.fast.fast
-import com.willfp.eco.util.NumberUtils
-import com.willfp.eco.util.formatEcoRich
-import com.willfp.ecoarmor.plugin
-import com.willfp.ecoarmor.sets.ArmorSlot
-import com.willfp.ecoarmor.sets.ArmorUtils
-import com.willfp.libreforge.SimpleProvidedHolder
+import com.willfp.ecoarmor.api.set.ArmorSlot
+import com.willfp.ecoarmor.core.config.ArmorSettings
+import com.willfp.ecoarmor.core.slots.ArmorSlots
+import com.willfp.ecoarmor.sets.service.ArmorHolderService
+import com.willfp.ecoarmor.sets.service.ArmorSet
+import com.willfp.ecoarmor.sets.service.PieceStore
+import com.willfp.ecoarmor.tiers.service.TierService
 import net.kyori.adventure.text.Component
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.meta.ItemMeta
 import org.bukkit.inventory.meta.LeatherArmorMeta
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.game.item.fast
+import wiki.ecohub.math.NumberUtils
+import wiki.ecohub.rules.holder.SimpleProvidedHolder
+import wiki.ecohub.ui.display.Display
+import wiki.ecohub.ui.display.DisplayContext
+import wiki.ecohub.ui.display.DisplayModule
+import wiki.ecohub.ui.display.DisplayPriority
+import wiki.ecohub.ui.text.StringUtils
 
-object ArmorDisplay : DisplayModule(plugin, DisplayPriority.LOWEST) {
+/** Shows set pieces, upgrade crystals and advancement shards as configured. */
+class ArmorDisplay(
+    plugin: EcoPlugin,
+    private val pieces: PieceStore,
+    private val tiers: TierService,
+    private val holders: ArmorHolderService,
+    private val settings: ArmorSettings
+) : DisplayModule(plugin, DisplayPriority.LOWEST) {
     override fun display(context: DisplayContext) {
-        val itemStack = context.itemStack
+        val itemStack = context.getItemStack()
         val meta = itemStack.itemMeta ?: return
-        val set = ArmorUtils.getSetOnItem(meta)
+        val set = pieces.setOf(meta)
 
         if (set == null) {
-            val crystalTier = ArmorUtils.getCrystalTier(meta)
-            if (crystalTier != null) {
-                context.lore.append(crystalTier.crystal.storedLore())
-            }
-
-            val shardSet = ArmorUtils.getShardSet(meta)
-            if (shardSet != null) {
-                context.lore.append(shardSet.advancementShardItem.storedLore())
-                itemStack.itemMeta = shardSet.advancementShardItem.itemMeta
-            }
-
-            return
-        }
-
-        val slot = ArmorSlot.getSlot(itemStack) ?: return
-
-        val slotStack: ItemStack = if (ArmorUtils.isAdvanced(meta)) {
-            set.getAdvancedItemStack(slot)
+            displayUpgradeItem(context, itemStack, meta)
         } else {
-            set.getItemStack(slot)
+            displayPiece(context, itemStack, meta, set)
         }
+    }
 
-        val slotMeta = slotStack.itemMeta ?: return
-        val tier = ArmorUtils.getTier(meta) ?: set.getDefaultTier(slot)
-        val appliedTiers = ArmorUtils.getAppliedTiers(meta)
+    private fun displayPiece(context: DisplayContext, itemStack: ItemStack, meta: ItemMeta, set: ArmorSet) {
+        val slot = ArmorSlots.fromItem(itemStack) ?: return
+        val advanced = pieces.isAdvanced(meta)
+        val slotMeta = set.pieces.item(slot, advanced).itemMeta ?: return
+        val tierPlaceholder = tierPlaceholder(set, slot, meta)
 
-        val tierPlaceholder = if (appliedTiers.size > 1) {
-            val separator = plugin.configYml.getString("armor-display.tier-list-separator")
-
-            when (plugin.configYml.getString("armor-display.tier-stack-format").lowercase()) {
-                "multiple" -> {
-                    val counts = appliedTiers.groupingBy { it }.eachCount()
-                    appliedTiers.distinct().joinToString(separator) {
-                        val count = counts.getValue(it)
-                        if (count > 1) "${count}x ${it.displayName}" else it.displayName
-                    }
-                }
-
-                "numeral" -> {
-                    val counts = appliedTiers.groupingBy { it }.eachCount()
-                    appliedTiers.distinct().joinToString(separator) {
-                        val count = counts.getValue(it)
-                        if (count > 1) "${it.displayName} ${NumberUtils.toNumeral(count)}" else it.displayName
-                    }
-                }
-
-                else -> appliedTiers.joinToString(separator) { it.displayName }
-            }
-        } else {
-            tier.displayName
-        }
-
-        context.lore.prepend(
-            set.getLore(slot, ArmorUtils.isAdvanced(meta))
-                .map { it.replace("%tier%", tierPlaceholder) }
-                .formatEcoRich(context.placeholderContext)
+        context.getLore().prepend(
+            set.pieces.lore(slot, advanced)
+                .map { it.replace(oldValue = "%tier%", newValue = tierPlaceholder) }
+                .map { StringUtils.formatToRichComponent(it, context.getPlaceholderContext()) }
         )
 
-        meta.addItemFlags(*slotMeta.itemFlags.toTypedArray())
+        slotMeta.itemFlags.forEach { meta.addItemFlags(it) }
 
-        val player = context.player
+        val player = context.getPlayer()
 
         if (player != null) {
             val lines = mutableListOf<Component>()
 
-            lines.addAll(if (ArmorUtils.isAdvanced(meta)) {
-                SimpleProvidedHolder(set.advancedHolder).getNotMetLineComponents(player)
-            } else {
-                SimpleProvidedHolder(set.regularHolder).getNotMetLineComponents(player)
-            })
+            lines.addAll(SimpleProvidedHolder(set.holders.fullSet(advanced)).getNotMetLineComponents(player))
 
-            // Lovely.
-            lines.addAll(set.getSpecificHolder(itemStack)?.getNotMetLineComponents(player) ?: emptyList())
+            lines.addAll(holders.slotHolder(set, itemStack)?.getNotMetLineComponents(player).orEmpty())
 
             if (lines.isNotEmpty()) {
-                context.lore.append(listOf(Component.empty()) + lines)
+                context.getLore().append(listOf(Component.empty()) + lines)
             }
         }
 
-        if (this.plugin.configYml.getBool("update-item-names")) {
+        if (settings.updateItemNames) {
             @Suppress("DEPRECATION")
             meta.setDisplayName(slotMeta.displayName)
         }
 
-        if (meta is LeatherArmorMeta && slotMeta is LeatherArmorMeta
-            && this.plugin.configYml.getBool("update-leather-colors")
-        ) {
+        if (meta is LeatherArmorMeta && slotMeta is LeatherArmorMeta && settings.updateLeatherColors) {
             meta.setColor(slotMeta.color)
         }
 
         itemStack.itemMeta = meta
     }
 
+    private fun displayUpgradeItem(context: DisplayContext, itemStack: ItemStack, meta: ItemMeta) {
+        val crystalTier = tiers.crystalTier(itemStack)
+        if (crystalTier != null) {
+            context.getLore().append(crystalTier.crystal.storedLore())
+        }
+
+        val shardSet = pieces.shardSetOf(meta)
+        if (shardSet != null) {
+            context.getLore().append(shardSet.pieces.shard.storedLore())
+            itemStack.itemMeta = shardSet.pieces.shard.itemMeta
+        }
+    }
+
+    private fun tierPlaceholder(set: ArmorSet, slot: ArmorSlot, meta: ItemMeta): String {
+        val appliedTiers = tiers.appliedTiers(meta)
+
+        if (appliedTiers.size <= 1) {
+            return (tiers.tierOf(meta) ?: tiers.findOrDefault(set.pieces.defaultTierId(slot))).displayName
+        }
+
+        return settings.tierStackFormat.format(
+            appliedTiers,
+            settings.tierListSeparator,
+            { it.displayName },
+            { NumberUtils.toNumeral(it) }
+        )
+    }
+
     private fun ItemStack.storedLore(): List<Component> =
-        this.fast().loreComponents.map { Display.stripDisplayMarker(it) }
+        this.fast().getLoreComponents().map { Display.stripDisplayMarker(it) }
 }
