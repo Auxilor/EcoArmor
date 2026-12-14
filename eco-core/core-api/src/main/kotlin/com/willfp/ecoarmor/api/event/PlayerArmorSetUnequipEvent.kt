@@ -8,6 +8,8 @@ import org.bukkit.event.HandlerList
  * Called when a player stops wearing a full armor set.
  *
  * @param who The player.
+ * @property set The armor set.
+ * @property advanced Whether the set is advanced.
  */
 class PlayerArmorSetUnequipEvent(
     who: Player,

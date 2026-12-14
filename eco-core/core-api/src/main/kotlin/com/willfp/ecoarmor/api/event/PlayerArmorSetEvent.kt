@@ -8,6 +8,8 @@ import org.bukkit.event.player.PlayerEvent
  * Base for player events about wearing an armor set.
  *
  * @param who The player.
+ * @property set The armor set.
+ * @property advanced Whether the set is advanced.
  */
 abstract class PlayerArmorSetEvent(
     who: Player,
