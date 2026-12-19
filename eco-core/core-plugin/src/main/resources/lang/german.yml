@@ -1,0 +1,26 @@
+# German text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&c&lEcoArmor&r &8» &r"
+  no-permission: "&cDazu hast du keine Berechtigung!"
+  not-player: "&cDieser Befehl kann nur von einem Spieler ausgeführt werden"
+  invalid-command: "&cUnbekannter Unterbefehl!"
+  reloaded: "In %time%ms neu geladen! %sets% Sets und %tiers% Stufen geladen."
+
+  needs-player: "&cDu musst einen Spieler angeben"
+  invalid-player: "&cUngültiger Spieler!"
+  needs-item: "&cDu musst ein Item angeben!"
+  invalid-item: "&cUngültiges Item!"
+  give-success: "An &a%recipient%&r gegeben: &a%item%"
