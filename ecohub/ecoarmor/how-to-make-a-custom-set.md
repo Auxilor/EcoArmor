@@ -3,7 +3,7 @@ title: "How to Make an Armor Set"
 sidebar_position: 1
 ---
 
-An **armor set** is a group of pieces that grant **set effects** while the full set is worn, with optional **partial effects** for wearing only part of it and an **advanced** upgrade that swaps in a separate set of effects. Each set is one YAML file in the `/sets/` folder. This page builds one from scratch and explains every part of the config.
+An **armor set** is a group of pieces that grant **set effects** while the full set is worn, with optional **partial effects** for wearing only part of it and an **advanced** upgrade that swaps in a separate set of effects. Each set is one YAML file in the `/sets/` folder. This page covers making one from scratch.
 
 ## Quick start
 
@@ -50,15 +50,15 @@ effects:
       - melee_attack
       - bow_attack
       - trident_attack
-amount_for_set: 4 # How many pieces must be worn for the set effects to activate
+amount_for_set: 4 # How many pieces must be worn for the set effects to activate.
 
 # === Partial effects: bonuses for wearing only part of the set ===
 partialEffects:
-  enabled: true # Whether partial effects apply at all
-  stacked: false # If true, each tier's effects stack; if false, only the highest matched amount applies
-  disabledByFull: false # If true, partial effects switch off once the full set is worn
+  enabled: true # Whether partial effects apply at all.
+  stacked: false # If true, each tier's effects stack. If false, only the highest matched amount applies.
+  disabledByFull: false # If true, partial effects switch off once the full set is worn. Defaults to true.
   amounts:
-    2: # Pieces worn needed to trigger this block of effects
+    2: # Pieces worn needed to trigger this block of effects.
       effects:
         - id: damage_multiplier
           args:
@@ -69,14 +69,14 @@ partialEffects:
             - trident_attack
 
 # === Advanced effects and lore: replace the set effects once the set is advanced ===
-advancedEffectsMode: replace # replace or additive; additive keeps the set effects running alongside these
+advancedEffectsMode: replace # replace or additive. Additive keeps the set effects running alongside these.
 advancedEffects:
   - id: damage_multiplier
     args:
       multiplier: 0.9
     triggers:
       - take_damage
-advancedLore: # Lore appended to each piece once it is advanced
+advancedLore: # Lore appended to each piece once it is advanced.
   - ''
   - "<gradient:f12711>&lADVANCED BONUS</gradient:f5af19>"
   - "&8» &6Take 10% less damage"
@@ -85,7 +85,7 @@ advancedLore: # Lore appended to each piece once it is advanced
 # === Sounds: played on equip, advanced equip, and unequip ===
 sounds:
   equip:
-    enabled: false # Whether a sound plays when the set is equipped
+    enabled: false # Whether a sound plays when the set is equipped.
     sound: "" # Sound key, see https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Sound.html
     volume: 1
     pitch: 1
@@ -103,12 +103,13 @@ sounds:
 # === Advancement shard: the item that advances the set ===
 shard:
   item: prismarine_shard unbreaking:1 hide_enchants # Shard item, see https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system
-  name: "<GRADIENT:f12711>Advancement Shard:</GRADIENT:f5af19> &cReaper" # In-game name
-  lore: # Set to `lore: []` to remove lore
+  name: "<GRADIENT:f12711>Advancement Shard:</GRADIENT:f5af19> &cReaper" # In-game name.
+  lore: # Set to `lore: []` to remove lore.
     - "&8Drop this onto &cReaper Armor"
     - "&8to make it <GRADIENT:f12711>Advanced</GRADIENT:f5af19>."
-  craftable: false # Whether the shard is craftable
-  crafting-permission: "permission" # Optional; permission required to craft this recipe
+  craftable: false # Whether the shard is craftable.
+  shapeless: false # Optional. Whether the recipe is shapeless.
+  crafting-permission: "permission" # Optional. Permission required to craft this recipe.
   recipe: # See https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes
     - prismarine_shard
     - ecoarmor:set_reaper_helmet
@@ -124,18 +125,19 @@ shard:
 # All five pieces share the same fields; the helmet is shown here in full.
 helmet:
   item: leather_helmet color:#303030 hide_dye # Base item, see https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system
-  name: "&cReaper Helmet" # In-game name
-  advancedName: "<GRADIENT:f12711>Advanced</GRADIENT:f5af19>&c Reaper Helmet" # Name shown once advanced
-  lore: # Set to `lore: []` to remove lore
+  name: "&cReaper Helmet" # In-game name.
+  advancedName: "<GRADIENT:f12711>Advanced</GRADIENT:f5af19>&c Reaper Helmet" # Name shown once advanced.
+  lore: # Set to `lore: []` to remove lore.
     - "&c&lREAPER SET BONUS"
     - "&8» &cDeal 25% more damage"
     - "&8&oRequires full set to be worn"
     - ''
     - "&fTier: %tier%"
     - "&8&oUpgrade with an Upgrade Crystal"
-  advancedLore: [] # Optional; extra lore shown on this piece once advanced, combined with the set-wide advancedLore
-  craftable: true # Whether this piece is craftable
-  crafting-permission: "permission" # Optional; permission required to craft this recipe
+  advancedLore: [] # Optional. Extra lore shown on this piece once advanced, combined with the set-wide advancedLore.
+  craftable: true # Whether this piece is craftable.
+  shapeless: false # Optional. Whether the recipe is shapeless.
+  crafting-permission: "permission" # Optional. Permission required to craft this recipe.
   recipe: # See https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes
     - ecoitems:armor_core ? air
     - nether_star
@@ -146,17 +148,17 @@ helmet:
     - air
     - nether_star
     - air
-  defaultTier: default # Tier this piece starts on
-  effectiveDurability: 2048 # Optional; scales how quickly the item wears instead of changing real durability
-  components: # Optional; vanilla item components: https://minecraft.wiki/w/Data_component_format
+  defaultTier: default # Tier this piece starts on. A missing or unknown tier falls back to default, with a console warning.
+  effectiveDurability: 2048 # Optional. Scales how quickly the item wears instead of changing real durability.
+  components: # Optional. Vanilla item components: https://minecraft.wiki/w/Data_component_format
     equippable:
       slot: head
       damage_on_hurt: false
-  advancedComponents: # Optional; components applied only to the advanced piece, on top of components
+  advancedComponents: # Optional. Components applied only to the advanced piece, on top of components.
     enchantment_glint_override: true
-  effects: [] # Effects that run only while this piece is worn
-  advancedEffects: [] # Per-piece effects that replace effects once advanced
-  conditions: [] # Conditions required for this piece's effects to run
+  effects: [] # Effects that run only while this piece is worn.
+  advancedEffects: [] # Per-piece effects that replace effects once advanced.
+  conditions: [] # Conditions required for this piece's effects to run.
 ```
 
 ### Set effects
@@ -172,7 +174,8 @@ effects:
       - melee_attack
       - bow_attack
       - trident_attack
-amount_for_set: 4 # How many pieces must be worn for the set effects to activate
+amount_for_set: 4 # How many pieces must be worn for the set effects to activate. Defaults to 4.
+conditions: [] # Optional. Conditions for the set, partial and advanced effects to work.
 ```
 
 :::tip Counting other items as set pieces
@@ -192,11 +195,11 @@ Partial effects reward players for wearing part of a set, before they complete i
 
 ```yaml
 partialEffects:
-  enabled: true # Whether partial effects apply at all
-  stacked: false # If true, each tier's effects stack; if false, only the highest matched amount applies
-  disabledByFull: false # If true, partial effects switch off once the full set is worn
+  enabled: true # Whether partial effects apply at all.
+  stacked: false # If true, each tier's effects stack. If false, only the highest matched amount applies.
+  disabledByFull: false # If true, partial effects switch off once the full set is worn. Defaults to true.
   amounts:
-    2: # Pieces worn needed to trigger this block of effects
+    2: # Pieces worn needed to trigger this block of effects.
       effects:
         - id: damage_multiplier
           args:
@@ -218,7 +221,7 @@ advancedEffects:
       multiplier: 0.9
     triggers:
       - take_damage
-advancedLore: # Lore appended to each piece once it is advanced
+advancedLore: # Lore appended to each piece once it is advanced.
   - ''
   - "<gradient:f12711>&lADVANCED BONUS</gradient:f5af19>"
   - "&8» &6Take 10% less damage"
@@ -232,11 +235,11 @@ Optional sounds played as players equip and unequip the set.
 ```yaml
 sounds:
   equip:
-    enabled: false # Whether a sound plays when the set is equipped
+    enabled: false # Whether a sound plays when the set is equipped.
     sound: "" # Sound key, see https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Sound.html
     volume: 1
     pitch: 1
-  advancedEquip: # Plays when an advanced set is equipped
+  advancedEquip: # Plays when an advanced set is equipped.
     enabled: false
     sound: ""
     volume: 1
@@ -255,12 +258,13 @@ The shard is the in-game item players drop onto a piece to advance it.
 ```yaml
 shard:
   item: prismarine_shard unbreaking:1 hide_enchants # Shard item, see https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system
-  name: "<GRADIENT:f12711>Advancement Shard:</GRADIENT:f5af19> &cReaper" # In-game name
-  lore: # Set to `lore: []` to remove lore
+  name: "<GRADIENT:f12711>Advancement Shard:</GRADIENT:f5af19> &cReaper" # In-game name.
+  lore: # Set to `lore: []` to remove lore.
     - "&8Drop this onto &cReaper Armor"
     - "&8to make it <GRADIENT:f12711>Advanced</GRADIENT:f5af19>."
-  craftable: false # Whether the shard is craftable
-  crafting-permission: "permission" # Optional; permission required to craft this recipe
+  craftable: false # Whether the shard is craftable.
+  shapeless: false # Optional. Whether the recipe is shapeless.
+  crafting-permission: "permission" # Optional. Permission required to craft this recipe.
   recipe: # See https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes
     - prismarine_shard
     - ecoarmor:set_reaper_helmet
@@ -284,18 +288,19 @@ Each piece (`helmet`, `chestplate`, `leggings`, `boots`, `elytra`) has its own b
 ```yaml
 helmet:
   item: leather_helmet color:#303030 hide_dye # Base item, see https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system
-  name: "&cReaper Helmet" # In-game name
-  advancedName: "<GRADIENT:f12711>Advanced</GRADIENT:f5af19>&c Reaper Helmet" # Name shown once advanced
-  lore: # Set to `lore: []` to remove lore
+  name: "&cReaper Helmet" # In-game name.
+  advancedName: "<GRADIENT:f12711>Advanced</GRADIENT:f5af19>&c Reaper Helmet" # Name shown once advanced.
+  lore: # Set to `lore: []` to remove lore.
     - "&c&lREAPER SET BONUS"
     - "&8» &cDeal 25% more damage"
     - "&8&oRequires full set to be worn"
     - ''
     - "&fTier: %tier%"
     - "&8&oUpgrade with an Upgrade Crystal"
-  advancedLore: [] # Optional; extra lore shown on this piece once advanced, combined with the set-wide advancedLore
-  craftable: true # Whether this piece is craftable
-  crafting-permission: "permission" # Optional; permission required to craft this recipe
+  advancedLore: [] # Optional. Extra lore shown on this piece once advanced, combined with the set-wide advancedLore.
+  craftable: true # Whether this piece is craftable.
+  shapeless: false # Optional. Whether the recipe is shapeless.
+  crafting-permission: "permission" # Optional. Permission required to craft this recipe.
   recipe: # See https://hub.auxilor.io/wiki/eco/the-item-lookup-system-the-item-lookup-system/recipes
     - ecoitems:armor_core ? air
     - nether_star
@@ -306,17 +311,17 @@ helmet:
     - air
     - nether_star
     - air
-  defaultTier: default # Tier this piece starts on
-  effectiveDurability: 2048 # Optional; scales how quickly the item wears instead of changing real durability
-  components: # Optional; vanilla item components: https://minecraft.wiki/w/Data_component_format
+  defaultTier: default # Tier this piece starts on. A missing or unknown tier falls back to default, with a console warning.
+  effectiveDurability: 2048 # Optional. Scales how quickly the item wears instead of changing real durability.
+  components: # Optional. Vanilla item components: https://minecraft.wiki/w/Data_component_format
     equippable:
       slot: head
       damage_on_hurt: false
-  advancedComponents: # Optional; components applied only to the advanced piece, on top of components
+  advancedComponents: # Optional. Components applied only to the advanced piece, on top of components.
     enchantment_glint_override: true
-  effects: [] # Effects that run only while this piece is worn
-  advancedEffects: [] # Per-piece effects that replace effects once advanced
-  conditions: [] # Conditions required for this piece's effects to run
+  effects: [] # Effects that run only while this piece is worn.
+  advancedEffects: [] # Per-piece effects that replace effects once advanced.
+  conditions: [] # Conditions required for this piece's effects to run.
 ```
 
 ### Components
@@ -360,7 +365,7 @@ Attribute modifiers whose id is under the `ecoarmor` namespace are cleared and r
 :::danger The elytra block is required
 All five pieces, including the elytra, must be present. Removing the elytra block is the most common cause of a set spawning a block of stone.
 
-If you don't want a set to have an elytra, **don't delete the block** — instead set `enabled: false` inside it:
+If you don't want a set to have an elytra, **don't delete the block**. Instead, set `enabled: false` inside it:
 
 ```yaml
 elytra:
@@ -393,5 +398,4 @@ These placeholders are provided by EcoArmor and can be used in piece lore:
 
 - **Tiers:** [How to Make a Tier](how-to-make-a-custom-tier) for the per-piece attribute modifiers and upgrade crystals.
 - **Effects:** [Configuring an Effect](https://hub.auxilor.io/wiki/libreforge/configuring-an-effect) for everything in the `effects` sections.
-- **Default sets:** the shipped configs live [on GitHub](https://github.com/Auxilor/EcoArmor/tree/master/eco-core/core-plugin/src/main/resources/sets).
-- **Community configs:** browse and share more on [lrcdb](https://lrcdb.auxilor.io/).
+- **Defaults:** the shipped configs live [on GitHub](https://github.com/Auxilor/EcoArmor/tree/master/eco-core/core-plugin/src/main/resources/sets).
