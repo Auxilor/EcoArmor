@@ -115,7 +115,7 @@ By default, applying a tier's crystal **replaces** every modifier currently on t
 `requiresTiers` still gates every application, additive or not. It is checked first, against the piece's *current* tier. After a tier is applied once, the piece's current tier becomes that tier's own id, so **to let a crystal be dropped onto a piece that already has it, `requiresTiers` must either be empty or include the tier's own id**:
 
 ```yaml
-# id: enhancement.yml.
+# id: enhancement.yml
 requiresTiers:
   - enhancement # Allows re-applying this same tier onto a piece that already has it.
 additive: true
