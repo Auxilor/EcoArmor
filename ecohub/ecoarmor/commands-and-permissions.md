@@ -3,7 +3,7 @@ title: "Commands and Permissions"
 sidebar_position: 3
 ---
 
-Every EcoArmor command is under `/ecoarmor`. Permissions follow the `ecoarmor.command.<name>` pattern and are granted to operators by default. This page lists each command, what it does, and the permission it needs.
+Every EcoArmor command is under `/ecoarmor`. Permissions follow the `ecoarmor.command.<name>` pattern and are granted to operators by default, except the base `/ecoarmor` command (`ecoarmor.command.ecoarmor`), which everyone has. This page lists each command, what it does, and the permission it needs.
 
 ## Commands
 
@@ -13,8 +13,8 @@ Every EcoArmor command is under `/ecoarmor`. Permissions follow the `ecoarmor.co
 | `/ecoarmor give <player> set:<set> [piece] [advanced] [tier] [amount]` | Give a player an armor piece or full set. | `ecoarmor.command.give` |
 | `/ecoarmor give <player> crystal:<tier> [amount]` | Give a player an upgrade crystal. | `ecoarmor.command.give` |
 | `/ecoarmor give <player> shard:<set> [amount]` | Give a player an advancement shard. | `ecoarmor.command.give` |
-| `/ecoarmor import <id>` | Import an armor set from [lrcdb](https://lrcdb.auxilor.io/). | `ecoarmor.command.import` |
-| `/ecoarmor export <id>` | Export an armor set to [lrcdb](https://lrcdb.auxilor.io/). | `ecoarmor.command.export` |
+
+`ecoarmor.command.*` grants every command, and `ecoarmor.*` every permission.
 
 <hr/>
 
