@@ -71,7 +71,6 @@ class EcoArmorPlugin : EcoPlugin() {
         report = report,
         options = CategoryOptions(
             legacyLocation = LegacyLocation(filename = "ecoarmor.yml", section = "tiers"),
-            supportsSharing = false,
             onBeforeReload = tierRecipes::unregisterAll
         )
     )
