@@ -23,7 +23,7 @@ class EquipTrackerTest {
     private val set = mockk<ArmorSet>()
 
     private val plugin = mockk<EcoPlugin> {
-        every { scheduler.on(any()).run(any()) } answers {
+        every { scheduler.onEntity(any()).run(any()) } answers {
             firstArg<Runnable>().run()
             mockk()
         }

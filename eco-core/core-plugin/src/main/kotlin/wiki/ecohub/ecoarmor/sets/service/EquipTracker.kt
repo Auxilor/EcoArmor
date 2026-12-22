@@ -31,7 +31,7 @@ class EquipTracker(
 
         worn[player] = WornState(set, advanced)
 
-        plugin.scheduler.on(player).run {
+        plugin.scheduler.onEntity(player).run {
             if (player.isOnline) {
                 fireChange(player, old, set, advanced)
             }

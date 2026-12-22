@@ -103,7 +103,7 @@ class EffectCountTowardSet(
             return
         }
 
-        plugin.scheduler.on(entity)
+        plugin.scheduler.onEntity(entity)
             .onRetired { pendingRefreshes.remove(dispatcher.uuid) }
             .run {
                 pendingRefreshes.remove(dispatcher.uuid)
