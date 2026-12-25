@@ -4,6 +4,7 @@ import org.bukkit.NamespacedKey
 import org.bukkit.attribute.Attribute
 import org.bukkit.attribute.AttributeModifier
 import org.bukkit.inventory.EquipmentSlotGroup
+import kotlin.math.pow
 
 /**
  * An attribute modifier a tier applies to an armor piece, read from the tier's
@@ -21,6 +22,21 @@ data class TierModifier(
     val amount: Double,
     val operation: AttributeModifier.Operation,
     val slot: EquipmentSlotGroup
+)
+
+/**
+ * One modifier worth [times] of this one: multiplied totals compound, everything else adds up.
+ *
+ * @receiver The tier modifier.
+ * @param times How often the modifier is applied.
+ * @return The stacked modifier.
+ */
+fun TierModifier.stacked(times: Int) = copy(
+    amount = if (operation == AttributeModifier.Operation.MULTIPLY_SCALAR_1) {
+        (1 + amount).pow(times) - 1
+    } else {
+        amount * times
+    }
 )
 
 /**
@@ -118,8 +134,9 @@ data class TierProperties(
          * unset fields as 0. Used so stacked additive tiers show one recalculated
          * attribute modifier per attribute instead of one per application.
          *
-         * Modifiers are keyed by modifier, so two tiers configuring the same one don't
-         * both try to add it - Bukkit rejects the duplicate key.
+         * Modifiers are keyed by modifier, as Bukkit rejects a duplicate key: a modifier repeated by
+         * a stacked tier is added once with its stacked amount, and of two tiers configuring the
+         * same key differently the last one is used.
          *
          * @param propsList The stat blocks to combine.
          * @return The combined stat block.
@@ -128,7 +145,10 @@ data class TierProperties(
             fun sum(selector: (TierProperties) -> Int?) = propsList.sumOf { selector(it) ?: 0 }
 
             return TierProperties(
-                modifiers = propsList.flatMap { it.modifiers }.associateBy { it.key }.values.toList(),
+                modifiers = propsList.flatMap { it.modifiers }
+                    .groupBy { it.key }
+                    .values
+                    .map { same -> same.last().stacked(same.count { it == same.last() }) },
                 armor = sum { it.armor },
                 toughness = sum { it.toughness },
                 knockbackResistance = sum { it.knockbackResistance },

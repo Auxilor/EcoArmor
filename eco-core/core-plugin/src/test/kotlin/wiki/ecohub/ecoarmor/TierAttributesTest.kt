@@ -48,6 +48,28 @@ class TierAttributesTest {
     }
 
     @Test
+    fun `stacked modifiers add up`() {
+        assertEquals(listOf(modifier.copy(amount = 5.0)), combined(modifier, modifier))
+    }
+
+    @Test
+    fun `stacked multipliers compound`() {
+        val multiplier = modifier.copy(amount = 0.5, operation = AttributeModifier.Operation.MULTIPLY_SCALAR_1)
+
+        assertEquals(1.25, combined(multiplier, multiplier).single().amount)
+    }
+
+    @Test
+    fun `last of the same key wins`() {
+        val other = modifier.copy(amount = 4.0)
+
+        assertEquals(listOf(other), combined(modifier, other))
+    }
+
+    private fun combined(vararg modifiers: TierModifier): List<TierModifier> =
+        TierProperties.combine(modifiers.map { TierProperties(modifiers = listOf(it)) }).modifiers
+
+    @Test
     fun `required tiers exposed`() {
         assertEquals(listOf("iron"), tier.requiredTierIds)
     }
