@@ -7,6 +7,7 @@ import wiki.ecohub.ecoarmor.core.slots.ArmorSlots
 import wiki.ecohub.ecoarmor.sets.model.WornSets
 import org.bukkit.entity.LivingEntity
 import org.bukkit.inventory.ItemStack
+import wiki.ecohub.game.entity.getEquippedItem
 
 /** Set lookups, and which sets an entity is wearing. */
 class ArmorSetService(
@@ -26,7 +27,7 @@ class ArmorSetService(
      * @return The item, or null if the slot is empty or holds a different kind of item.
      */
     fun itemInSlot(entity: LivingEntity, slot: ArmorSlot): ItemStack? =
-        entity.equipment?.run { getItem(slot.slot).takeIf { !it.type.isAir && ArmorSlots.fromItem(it) == slot } }
+        entity.getEquippedItem(slot.slot)?.takeIf { !it.type.isAir && ArmorSlots.fromItem(it) == slot }
 
     fun equipment(entity: LivingEntity): List<ItemStack?> = entity.equipment?.run { armorContents.toList() }.orEmpty()
 
