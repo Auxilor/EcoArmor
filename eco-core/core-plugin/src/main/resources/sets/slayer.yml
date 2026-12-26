@@ -8,7 +8,7 @@ effects:
       - bow_attack
       - trident_attack
     filters:
-      onlyBosses: true
+      is_boss: true
   - id: damage_multiplier
     args:
       multiplier: 0.9
@@ -28,7 +28,7 @@ advancedEffects:
       - bow_attack
       - trident_attack
     filters:
-      onlyBosses: true
+      is_boss: true
 sounds:
   equip:
     enabled: false
