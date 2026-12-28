@@ -52,10 +52,8 @@ internal fun CommandBuilder<CommandSender>.giveCommand(
 
         receiver.runOwned(plugin) {
             for (item in gift.items) {
-                item.amount = gift.amount
+                receiver.giveOrDrop(item, gift.amount)
             }
-
-            receiver.giveOrDrop(gift.items)
         }
     }
 
