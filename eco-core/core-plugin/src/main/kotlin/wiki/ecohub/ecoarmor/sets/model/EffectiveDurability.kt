@@ -4,7 +4,7 @@ package wiki.ecohub.ecoarmor.sets.model
 object EffectiveDurability {
     /**
      * @param effectiveDurability The durability the piece acts as if it had.
-     * @param maxDurability The item type's real durability.
+     * @param maxDurability The item's real durability.
      * @param roll A random number from 0 to 1.
      * @return If the durability loss is skipped.
      */
