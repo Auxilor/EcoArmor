@@ -1,0 +1,26 @@
+# Turkish text for this plugin.
+#
+# Besides messages, a language file can replace text in this plugin's own configs, such as
+# GUI titles, names and lore in config.yml. Add a "configs" section, then the config file name
+# without .yml, then the same path as in that file, for example:
+#
+# configs:
+#   config:
+#     gui:
+#       title: "My title"
+#
+# A path set here always overrides the config file: change that text here, not in the config.
+# A key missing from this file falls back to english. See "How to Configure Plugin Language".
+
+messages:
+  prefix: "&c&lEcoArmor&r &8» &r"
+  no-permission: "&cBunu yapmak için iznin yok!"
+  not-player: "&cBu komut yalnızca bir oyuncu tarafından kullanılabilir"
+  invalid-command: "&cBilinmeyen alt komut!"
+  reloaded: "%time%ms içinde yeniden yüklendi! %sets% set ve %tiers% kademe yüklendi."
+
+  needs-player: "&cBir oyuncu belirtmelisin"
+  invalid-player: "&cGeçersiz oyuncu!"
+  needs-item: "&cBir eşya belirtmelisin!"
+  invalid-item: "&cGeçersiz eşya!"
+  give-success: "&a%recipient%&r oyuncusuna verildi: &a%item%"

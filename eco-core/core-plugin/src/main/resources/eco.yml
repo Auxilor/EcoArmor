@@ -1,9 +1,5 @@
-environment:
-  - name: libreforge version
-    value: ${libreforgeVersion}
-
 options:
-  resource-id: 687
+  ecohub-id: ecoarmor
   bstats-id: 10002
   color: "&c"
   eco-api-version: ${ecoApiVersion}
