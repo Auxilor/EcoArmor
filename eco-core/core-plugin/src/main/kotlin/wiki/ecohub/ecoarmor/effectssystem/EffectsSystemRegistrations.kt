@@ -1,31 +1,31 @@
-package wiki.ecohub.ecoarmor.libreforge
+package wiki.ecohub.ecoarmor.effectssystem
 
-import wiki.ecohub.ecoarmor.libreforge.conditions.ConditionArmorIsAdvanced
-import wiki.ecohub.ecoarmor.libreforge.conditions.ConditionHasArmorTier
-import wiki.ecohub.ecoarmor.libreforge.conditions.ConditionIsWearingSet
-import wiki.ecohub.ecoarmor.libreforge.effects.EffectCountTowardSet
-import wiki.ecohub.ecoarmor.libreforge.effects.EffectSetArmorAdvanced
-import wiki.ecohub.ecoarmor.libreforge.effects.EffectSetArmorTier
-import wiki.ecohub.ecoarmor.libreforge.filters.FilterArmorSet
-import wiki.ecohub.ecoarmor.libreforge.filters.FilterArmorTier
-import wiki.ecohub.ecoarmor.libreforge.mutators.MutatorArmorPieceToItem
-import wiki.ecohub.ecoarmor.libreforge.triggers.TriggerAdvanceArmor
-import wiki.ecohub.ecoarmor.libreforge.triggers.TriggerEquipArmorSet
-import wiki.ecohub.ecoarmor.libreforge.triggers.TriggerUnequipArmorSet
-import wiki.ecohub.ecoarmor.libreforge.triggers.TriggerUpgradeArmorTier
+import wiki.ecohub.core.plugin.EcoPlugin
+import wiki.ecohub.ecoarmor.effectssystem.conditions.ConditionArmorIsAdvanced
+import wiki.ecohub.ecoarmor.effectssystem.conditions.ConditionHasArmorTier
+import wiki.ecohub.ecoarmor.effectssystem.conditions.ConditionIsWearingSet
+import wiki.ecohub.ecoarmor.effectssystem.effects.EffectCountTowardSet
+import wiki.ecohub.ecoarmor.effectssystem.effects.EffectSetArmorAdvanced
+import wiki.ecohub.ecoarmor.effectssystem.effects.EffectSetArmorTier
+import wiki.ecohub.ecoarmor.effectssystem.filters.FilterArmorSet
+import wiki.ecohub.ecoarmor.effectssystem.filters.FilterArmorTier
+import wiki.ecohub.ecoarmor.effectssystem.mutators.MutatorArmorPieceToItem
+import wiki.ecohub.ecoarmor.effectssystem.triggers.TriggerAdvanceArmor
+import wiki.ecohub.ecoarmor.effectssystem.triggers.TriggerEquipArmorSet
+import wiki.ecohub.ecoarmor.effectssystem.triggers.TriggerUnequipArmorSet
+import wiki.ecohub.ecoarmor.effectssystem.triggers.TriggerUpgradeArmorTier
 import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
 import wiki.ecohub.ecoarmor.sets.service.CountedPieceService
 import wiki.ecohub.ecoarmor.sets.service.PieceStore
 import wiki.ecohub.ecoarmor.tiers.service.TierService
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.rules.condition.Conditions
 import wiki.ecohub.rules.effect.Effects
 import wiki.ecohub.rules.filter.Filters
 import wiki.ecohub.rules.mutator.Mutators
 import wiki.ecohub.rules.trigger.Triggers
 
-/** Every libreforge node EcoArmor adds. */
-class LibreforgeRegistrations(
+/** Every effects system node EcoArmor adds. */
+class EffectsSystemRegistrations(
     private val plugin: EcoPlugin,
     private val sets: ArmorSetService,
     private val pieces: PieceStore,

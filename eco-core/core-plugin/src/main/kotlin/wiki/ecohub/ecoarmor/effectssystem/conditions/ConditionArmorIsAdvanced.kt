@@ -1,15 +1,15 @@
-package wiki.ecohub.ecoarmor.libreforge.conditions
+package wiki.ecohub.ecoarmor.effectssystem.conditions
 
-import wiki.ecohub.ecoarmor.libreforge.getArmorSlot
-import wiki.ecohub.ecoarmor.libreforge.slotChoices
-import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
-import wiki.ecohub.ecoarmor.sets.service.PieceStore
 import org.bukkit.entity.LivingEntity
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecoarmor.effectssystem.getArmorSlot
+import wiki.ecohub.ecoarmor.effectssystem.slotChoices
+import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
+import wiki.ecohub.ecoarmor.sets.service.PieceStore
 import wiki.ecohub.rules.condition.Condition
 import wiki.ecohub.rules.holder.Dispatcher
 import wiki.ecohub.rules.holder.ProvidedHolder

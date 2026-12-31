@@ -1,9 +1,5 @@
-package wiki.ecohub.ecoarmor.libreforge.conditions
+package wiki.ecohub.ecoarmor.effectssystem.conditions
 
-import wiki.ecohub.ecoarmor.libreforge.isOnTier
-import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
-import wiki.ecohub.ecoarmor.sets.service.PieceStore
-import wiki.ecohub.ecoarmor.tiers.service.TierService
 import org.bukkit.entity.LivingEntity
 import org.bukkit.inventory.ItemStack
 import wiki.ecohub.config.ArgType
@@ -11,6 +7,10 @@ import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.config.section.getStrings
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecoarmor.effectssystem.isOnTier
+import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
+import wiki.ecohub.ecoarmor.sets.service.PieceStore
+import wiki.ecohub.ecoarmor.tiers.service.TierService
 import wiki.ecohub.rules.condition.Condition
 import wiki.ecohub.rules.holder.Dispatcher
 import wiki.ecohub.rules.holder.ProvidedHolder

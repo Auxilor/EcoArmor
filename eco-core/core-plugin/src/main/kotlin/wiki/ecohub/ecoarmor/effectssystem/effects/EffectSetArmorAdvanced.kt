@@ -1,13 +1,13 @@
-package wiki.ecohub.ecoarmor.libreforge.effects
+package wiki.ecohub.ecoarmor.effectssystem.effects
 
-import wiki.ecohub.ecoarmor.libreforge.editArmorPiece
-import wiki.ecohub.ecoarmor.libreforge.slotChoices
-import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
-import wiki.ecohub.ecoarmor.sets.service.PieceStore
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecoarmor.effectssystem.editArmorPiece
+import wiki.ecohub.ecoarmor.effectssystem.slotChoices
+import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
+import wiki.ecohub.ecoarmor.sets.service.PieceStore
 import wiki.ecohub.rules.effect.Effect
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.rules.trigger.TriggerParameter

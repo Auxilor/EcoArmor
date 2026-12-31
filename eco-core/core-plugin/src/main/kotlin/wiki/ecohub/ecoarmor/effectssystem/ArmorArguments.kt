@@ -1,12 +1,12 @@
-package wiki.ecohub.ecoarmor.libreforge
+package wiki.ecohub.ecoarmor.effectssystem
 
+import org.bukkit.inventory.ItemStack
+import wiki.ecohub.config.Config
 import wiki.ecohub.ecoarmor.api.set.ArmorSlot
 import wiki.ecohub.ecoarmor.core.slots.ArmorSlots
 import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
 import wiki.ecohub.ecoarmor.sets.service.PieceStore
 import wiki.ecohub.ecoarmor.tiers.service.TierService
-import org.bukkit.inventory.ItemStack
-import wiki.ecohub.config.Config
 import wiki.ecohub.rules.trigger.TriggerData
 
 /**

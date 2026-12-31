@@ -1,7 +1,7 @@
-package wiki.ecohub.ecoarmor.libreforge.triggers
+package wiki.ecohub.ecoarmor.effectssystem.triggers
 
-import wiki.ecohub.ecoarmor.api.event.PlayerArmorSetEquipEvent
 import org.bukkit.event.EventHandler
+import wiki.ecohub.ecoarmor.api.event.PlayerArmorSetEquipEvent
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData

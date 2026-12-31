@@ -1,5 +1,14 @@
 package wiki.ecohub.ecoarmor
 
+import org.bukkit.entity.LivingEntity
+import org.bukkit.event.EventPriority
+import org.bukkit.event.Listener
+import org.bukkit.inventory.meta.ItemMeta
+import org.bukkit.plugin.ServicePriority
+import wiki.ecohub.config.LegacyLocation
+import wiki.ecohub.config.category.NativeConfigCategory
+import wiki.ecohub.core.command.EcoCommand
+import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.ecoarmor.api.EcoArmorApi
 import wiki.ecohub.ecoarmor.commands.ecoArmorCommand
 import wiki.ecohub.ecoarmor.core.api.EcoArmorServices
@@ -11,7 +20,7 @@ import wiki.ecohub.ecoarmor.core.recipes.RecipeRegistrar
 import wiki.ecohub.ecoarmor.core.registry.CategoryOptions
 import wiki.ecohub.ecoarmor.core.registry.ConfigDrivenRegistry
 import wiki.ecohub.ecoarmor.display.ArmorDisplay
-import wiki.ecohub.ecoarmor.libreforge.LibreforgeRegistrations
+import wiki.ecohub.ecoarmor.effectssystem.EffectsSystemRegistrations
 import wiki.ecohub.ecoarmor.sets.integration.AdvancementShardHandler
 import wiki.ecohub.ecoarmor.sets.integration.ArmorSetLoader
 import wiki.ecohub.ecoarmor.sets.integration.EffectiveDurabilityListener
@@ -36,15 +45,6 @@ import wiki.ecohub.ecoarmor.tiers.service.Tier
 import wiki.ecohub.ecoarmor.tiers.service.TierService
 import wiki.ecohub.ecoarmor.tiers.service.TierStore
 import wiki.ecohub.ecoarmor.tiers.service.UpgradeService
-import org.bukkit.entity.LivingEntity
-import org.bukkit.event.EventPriority
-import org.bukkit.event.Listener
-import org.bukkit.inventory.meta.ItemMeta
-import org.bukkit.plugin.ServicePriority
-import wiki.ecohub.config.LegacyLocation
-import wiki.ecohub.config.category.NativeConfigCategory
-import wiki.ecohub.core.command.EcoCommand
-import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.block.guard.preventPlacing
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.modules.menus.drag.DragAndDropHandlers
@@ -116,7 +116,7 @@ class EcoArmorPlugin : EcoPlugin() {
 
     override fun handleLoad() {
         Items.registerArgParser(TierArgParser(tierService))
-        LibreforgeRegistrations(this, setService, pieces, tierService, counted).register()
+        EffectsSystemRegistrations(this, setService, pieces, tierService, counted).register()
     }
 
     override fun handleEnable() {

@@ -1,13 +1,13 @@
-package wiki.ecohub.ecoarmor.libreforge.effects
+package wiki.ecohub.ecoarmor.effectssystem.effects
 
-import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
-import wiki.ecohub.ecoarmor.sets.service.CountedPieceService
 import org.bukkit.entity.LivingEntity
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
+import wiki.ecohub.ecoarmor.sets.service.CountedPieceService
 import wiki.ecohub.rules.effect.Effect
 import wiki.ecohub.rules.effect.Identifiers
 import wiki.ecohub.rules.holder.Dispatcher
