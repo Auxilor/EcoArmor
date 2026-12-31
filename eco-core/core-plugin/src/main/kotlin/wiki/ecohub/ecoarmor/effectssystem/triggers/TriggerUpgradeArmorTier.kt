@@ -1,30 +1,32 @@
-package wiki.ecohub.ecoarmor.libreforge.triggers
+package wiki.ecohub.ecoarmor.effectssystem.triggers
 
-import wiki.ecohub.ecoarmor.api.event.ArmorAdvanceEvent
 import org.bukkit.event.EventHandler
+import wiki.ecohub.ecoarmor.api.event.ArmorTierEvent
 import wiki.ecohub.game.entity.toDispatcher
 import wiki.ecohub.rules.trigger.Trigger
 import wiki.ecohub.rules.trigger.TriggerData
 import wiki.ecohub.rules.trigger.TriggerParameter
 
-object TriggerAdvanceArmor : Trigger("advance_armor") {
-    override val description = "Fires when the player advances their armor set to its next stage."
+object TriggerUpgradeArmorTier : Trigger("upgrade_armor_tier") {
+    override val description = "Fires when the player upgrades the tier of an armor piece."
 
     override val categories = setOf("inventory")
 
     override val parameterDescriptions = mapOf(
-        TriggerParameter.ITEM to "The armor piece that was advanced."
+        TriggerParameter.ITEM to "The armor piece whose tier was upgraded.",
+        TriggerParameter.TEXT to "The ID of the tier that was reached."
     )
 
     override val parameters = setOf(
         TriggerParameter.PLAYER,
         TriggerParameter.ITEM,
         TriggerParameter.LOCATION,
+        TriggerParameter.TEXT,
         TriggerParameter.EVENT
     )
 
     @EventHandler(ignoreCancelled = true)
-    fun handle(event: ArmorAdvanceEvent) {
+    fun handle(event: ArmorTierEvent) {
         val player = event.player
 
         this.dispatch(
@@ -33,6 +35,7 @@ object TriggerAdvanceArmor : Trigger("advance_armor") {
                 player = player,
                 item = event.item,
                 location = player.location,
+                text = event.tier.id,
                 event = event
             )
         )

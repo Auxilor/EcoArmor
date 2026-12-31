@@ -1,12 +1,12 @@
-package wiki.ecohub.ecoarmor.libreforge.mutators
+package wiki.ecohub.ecoarmor.effectssystem.mutators
 
-import wiki.ecohub.ecoarmor.libreforge.getArmorSlot
-import wiki.ecohub.ecoarmor.libreforge.slotChoices
-import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.config.arguments
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecoarmor.effectssystem.getArmorSlot
+import wiki.ecohub.ecoarmor.effectssystem.slotChoices
+import wiki.ecohub.ecoarmor.sets.service.ArmorSetService
 import wiki.ecohub.rules.mutator.Mutator
 import wiki.ecohub.rules.mutator.parameterTransformers
 import wiki.ecohub.rules.trigger.TriggerData

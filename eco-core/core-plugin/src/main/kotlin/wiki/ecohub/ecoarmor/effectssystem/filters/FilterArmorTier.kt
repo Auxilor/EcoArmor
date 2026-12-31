@@ -1,9 +1,9 @@
-package wiki.ecohub.ecoarmor.libreforge.filters
+package wiki.ecohub.ecoarmor.effectssystem.filters
 
-import wiki.ecohub.ecoarmor.api.event.ArmorTierEvent
 import wiki.ecohub.config.ArgType
 import wiki.ecohub.config.Config
 import wiki.ecohub.core.registry.NoCompileData
+import wiki.ecohub.ecoarmor.api.event.ArmorTierEvent
 import wiki.ecohub.rules.filter.Filter
 import wiki.ecohub.rules.trigger.TriggerData
 
