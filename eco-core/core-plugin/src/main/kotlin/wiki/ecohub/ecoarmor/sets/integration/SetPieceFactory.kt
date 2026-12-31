@@ -6,6 +6,7 @@ import wiki.ecohub.ecoarmor.core.persistence.ArmorItemKeys
 import wiki.ecohub.ecoarmor.core.slots.ArmorSlots
 import wiki.ecohub.ecoarmor.sets.service.PieceStore
 import wiki.ecohub.ecoarmor.tiers.service.TierService
+import wiki.ecohub.game.lookup.LookupKey
 import java.util.Locale
 import org.bukkit.Bukkit
 import org.bukkit.inventory.ItemStack
@@ -62,6 +63,8 @@ class SetPieceFactory(
         itemStack = itemStack.withComponents(id, slotConfig, advanced)
 
         val built = itemStack
+        @LookupKey("ecoarmor:set_<set>_<slot>")
+        @LookupKey("ecoarmor:set_<set>_<slot>_advanced")
         CustomItem(
             plugin.namespacedKeyFactory.create(customItemKey(id, slot, advanced)),
             { test -> matches(test, built, id, advanced) },

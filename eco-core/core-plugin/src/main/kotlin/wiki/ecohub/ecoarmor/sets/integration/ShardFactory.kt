@@ -11,6 +11,7 @@ import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.Items
 import wiki.ecohub.game.item.builder.ItemStackBuilder
+import wiki.ecohub.game.lookup.LookupKey
 import wiki.ecohub.ui.display.Display
 import java.util.Locale
 
@@ -44,6 +45,7 @@ class ShardFactory(
             )
         }
 
+        @LookupKey("ecoarmor:shard_<set>")
         CustomItem(
             plugin.namespacedKeyFactory.create("shard_" + id.lowercase(Locale.getDefault())),
             { test: ItemStack? -> test != null && pieces.shardSetOf(test)?.id == id },

@@ -5,8 +5,15 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.ItemMeta
 import wiki.ecohub.game.item.editItemMeta
 import wiki.ecohub.game.item.lookup.LookupArgParser
+import wiki.ecohub.game.lookup.LookupArg
 import java.util.function.Predicate
 
+@LookupArg(
+    usage = "tier:<id>",
+    description = "Sets the armor tier.",
+    example = "ecoarmor:set_reaper_helmet tier:diamond",
+    appliesTo = "Set armor"
+)
 class TierArgParser(private val tiers: TierService) : LookupArgParser {
     override fun parseArguments(
         args: Array<out String>,

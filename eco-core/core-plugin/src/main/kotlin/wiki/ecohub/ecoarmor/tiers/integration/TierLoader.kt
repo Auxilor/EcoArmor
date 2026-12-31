@@ -15,6 +15,7 @@ import wiki.ecohub.config.ViolationContext
 import wiki.ecohub.core.plugin.EcoPlugin
 import wiki.ecohub.game.item.CustomItem
 import wiki.ecohub.game.item.Items
+import wiki.ecohub.game.lookup.LookupKey
 import wiki.ecohub.ui.display.Display
 import wiki.ecohub.ui.text.StringUtils
 import java.util.Locale
@@ -29,6 +30,7 @@ class TierLoader(
     override fun load(id: String, config: Config, context: LoadContext): Tier {
         val crystal = crystal(id, config)
 
+        @LookupKey("ecoarmor:upgrade_crystal_<tier>")
         CustomItem(
             plugin.namespacedKeyFactory.create("upgrade_crystal_" + id.lowercase(Locale.getDefault())),
             { test: ItemStack? -> test != null && store.crystalTierId(test) == id },
