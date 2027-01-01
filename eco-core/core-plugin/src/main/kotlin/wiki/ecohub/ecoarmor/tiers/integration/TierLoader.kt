@@ -37,7 +37,7 @@ class TierLoader(
             crystal
         ).register()
 
-        registerRecipe(id, config, crystal)
+        registerRecipeAfterLoad(id, config, crystal)
 
         return Tier(
             id = id,
@@ -64,7 +64,7 @@ class TierLoader(
         return out
     }
 
-    private fun registerRecipe(id: String, config: Config, crystal: ItemStack) {
+    private fun registerRecipeAfterLoad(id: String, config: Config, crystal: ItemStack) {
         if (!config.getBool("crystal.craftable")) {
             return
         }
@@ -74,15 +74,16 @@ class TierLoader(
             return
         }
 
-        recipes.register(
-            "upgrade_crystal_$id",
-            crystal.clone().apply { amount = config.getInt("crystal.giveAmount") },
-            RecipeSettings(
-                recipeStrings,
-                config.getStringOrNull("crystal.crafting-permission"),
-                config.getBool("crystal.shapeless")
-            )
+        val output = crystal.clone().apply { amount = config.getInt("crystal.giveAmount") }
+        val settings = RecipeSettings(
+            recipeStrings,
+            config.getStringOrNull("crystal.crafting-permission"),
+            config.getBool("crystal.shapeless")
         )
+
+        plugin.scheduler.global().run {
+            recipes.register("upgrade_crystal_$id", output, settings)
+        }
     }
 
     @Suppress("DEPRECATION")
